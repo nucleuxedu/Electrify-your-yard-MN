@@ -6,15 +6,19 @@ export default function HowItWorks() {
     <Box
       component="section"
       id="how"
-      sx={{ py: { xs: 6, md: 9 }, scrollMarginTop: 9 }}
+      sx={{
+        py: { xs: 4, sm: 6, md: 9 },
+        scrollMarginTop: { xs: 8, md: 9 },
+      }}
     >
-      <Container maxWidth="lg">
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
         <Typography
           variant="h2"
           sx={{
             color: "text.primary",
-            mb: 2
-          }}>
+            mb: 2,
+          }}
+        >
           How it works
         </Typography>
         <Box

@@ -18,45 +18,57 @@ export default function Hero({ program }) {
     <Box
       component="section"
       id="top"
-      sx={{ bgcolor: "background.tint", py: { xs: 6, md: 9 } }}
+      sx={{ bgcolor: "background.tint", py: { xs: 4, sm: 6, md: 9 } }}
     >
-      <Container maxWidth="lg">
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
         <Stack
           direction={{ xs: "column", md: "row" }}
-          spacing={6}
-          sx={{
-            alignItems: "center"
-          }}
+          spacing={{ xs: 3, md: 6 }}
+          sx={{ alignItems: { xs: "stretch", md: "center" } }}
         >
-          <Stack spacing={2.5} sx={{ flex: "999 1 460px", minWidth: 0 }}>
-            <Typography variant="overline" color="primary">
+          <Stack spacing={2} sx={{ flex: "999 1 460px", minWidth: 0 }}>
+            <Typography
+              variant="overline"
+              color="primary"
+              sx={{ fontSize: { xs: "0.75rem", sm: "0.875rem" } }}
+            >
               For Minnesota households in Environmental Justice areas
             </Typography>
-            <Typography variant="h1" sx={{
-              color: "text.primary"
-            }}>
+            <Typography
+              variant="h1"
+              sx={{
+                color: "text.primary",
+                fontSize: {
+                  xs: "clamp(1.75rem, 8vw, 2.25rem)",
+                  sm: "clamp(2.25rem, 5.2vw, 3.5rem)",
+                },
+              }}
+            >
               {percent}% off electric lawn and snow equipment
             </Typography>
             <Typography
-              sx={{ fontSize: "1.1875rem", maxWidth: 540, color: "text.secondary" }}
+              sx={{
+                fontSize: { xs: "1rem", sm: "1.1875rem" },
+                maxWidth: 540,
+                color: "text.secondary",
+              }}
             >
               If your home is in a qualifying neighborhood, the program pays{" "}
               {percent}% of the price of a new electric mower, snow blower,
               trimmer or leaf blower. You pay the rest at the store.
             </Typography>
             <Stack
-              direction="row"
+              direction={{ xs: "column", sm: "row" }}
               spacing={1.5}
               useFlexGap
-              sx={{
-                flexWrap: "wrap",
-                pt: 1
-              }}>
+              sx={{ pt: 1 }}
+            >
               <Button
                 component="a"
                 href="#register"
                 variant="contained"
                 size="large"
+                sx={{ width: { xs: "100%", sm: "auto" } }}
               >
                 Register your household
               </Button>
@@ -65,6 +77,7 @@ export default function Hero({ program }) {
                 href="#how"
                 variant="outlined"
                 size="large"
+                sx={{ width: { xs: "100%", sm: "auto" } }}
               >
                 See how it works
               </Button>
@@ -75,10 +88,16 @@ export default function Hero({ program }) {
             sx={{ flex: "1 1 340px", minWidth: 0, width: "100%" }}
             aria-label="Example of the discount"
           >
-            <CardContent sx={{ p: 3.5, display: "flex", flexDirection: "column", gap: 2 }}>
-              <Typography variant="body2" sx={{
-                fontWeight: 600
-              }}>
+            <CardContent
+              sx={{
+                p: { xs: 2.5, sm: 3.5 },
+                display: "flex",
+                flexDirection: "column",
+                gap: 2,
+                "&:last-child": { pb: { xs: 2.5, sm: 3.5 } },
+              }}
+            >
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 Example: a {money(example)} electric mower
               </Typography>
               <Stack
@@ -86,19 +105,22 @@ export default function Hero({ program }) {
                 sx={{
                   justifyContent: "space-between",
                   alignItems: "baseline",
+                  gap: 1,
                   pb: 1.75,
                   borderBottom: 1,
-                  borderColor: "divider"
-                }}>
-                <Typography sx={{
-                  color: "text.secondary"
-                }}>The program pays</Typography>
+                  borderColor: "divider",
+                }}
+              >
+                <Typography sx={{ color: "text.secondary", fontSize: { xs: "0.95rem", sm: "1rem" } }}>
+                  The program pays
+                </Typography>
                 <Typography
                   sx={{
                     fontFamily: '"Space Grotesk", "Inter", sans-serif',
                     fontWeight: 700,
-                    fontSize: "2.125rem",
+                    fontSize: { xs: "1.75rem", sm: "2.125rem" },
                     color: "primary.main",
+                    flexShrink: 0,
                   }}
                 >
                   {money(grant)}
@@ -108,17 +130,20 @@ export default function Hero({ program }) {
                 direction="row"
                 sx={{
                   justifyContent: "space-between",
-                  alignItems: "baseline"
-                }}>
-                <Typography sx={{
-                  color: "text.secondary"
-                }}>You pay at the store</Typography>
+                  alignItems: "baseline",
+                  gap: 1,
+                }}
+              >
+                <Typography sx={{ color: "text.secondary", fontSize: { xs: "0.95rem", sm: "1rem" } }}>
+                  You pay at the store
+                </Typography>
                 <Typography
                   sx={{
                     fontFamily: '"Space Grotesk", "Inter", sans-serif',
                     fontWeight: 700,
-                    fontSize: "2.125rem",
+                    fontSize: { xs: "1.75rem", sm: "2.125rem" },
                     color: "text.primary",
+                    flexShrink: 0,
                   }}
                 >
                   {money(example - grant)}

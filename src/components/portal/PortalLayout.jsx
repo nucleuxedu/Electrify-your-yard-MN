@@ -31,7 +31,13 @@ export default function PortalLayout({ children, active, requireAuth = true }) {
         {requireAuth && <PortalHeader active={active} />}
         <Container
           maxWidth={requireAuth ? "md" : "sm"}
-          sx={{ py: requireAuth ? 3.5 : 9, pb: 8 }}
+          sx={{
+            px: { xs: 2, sm: 3 },
+            py: requireAuth
+              ? { xs: 2.5, sm: 3.5 }
+              : { xs: 5, sm: 9 },
+            pb: { xs: 5, sm: 8 },
+          }}
         >
           {requireAuth && problem && (
             <Alert severity="error" sx={{ mb: 2 }}>

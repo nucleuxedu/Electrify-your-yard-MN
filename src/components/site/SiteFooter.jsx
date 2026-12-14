@@ -3,8 +3,11 @@ import { EMAIL, PHONE } from "@/lib/site-constants";
 
 export default function SiteFooter() {
   return (
-    <Box component="footer" sx={{ bgcolor: "secondary.main", py: 6 }}>
-      <Container maxWidth="lg">
+    <Box
+      component="footer"
+      sx={{ bgcolor: "secondary.main", py: { xs: 4, md: 6 } }}
+    >
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
         <Box
           sx={{
             display: "grid",

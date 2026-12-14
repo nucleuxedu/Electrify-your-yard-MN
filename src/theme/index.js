@@ -1,4 +1,8 @@
 import { createTheme } from "@mui/material/styles";
+import {
+  getAutocompleteSlotProps,
+  getSelectMenuProps,
+} from "@/lib/select-menu";
 
 const palette = {
   green: "#14613f",
@@ -101,6 +105,11 @@ const theme = createTheme({
         body: {
           backgroundColor: "#ffffff",
           color: palette.ink,
+          overflowX: "clip",
+        },
+        img: {
+          maxWidth: "100%",
+          height: "auto",
         },
         a: {
           color: palette.green,
@@ -120,8 +129,8 @@ const theme = createTheme({
         },
         sizeLarge: {
           minHeight: 48,
-          paddingInline: 26,
-          fontSize: "1.0625rem",
+          paddingInline: { xs: 18, sm: 26 },
+          fontSize: { xs: "1rem", sm: "1.0625rem" },
         },
         containedPrimary: {
           "&:hover": {
@@ -141,6 +150,23 @@ const theme = createTheme({
       defaultProps: {
         size: "medium",
         fullWidth: true,
+      },
+    },
+    MuiSelect: {
+      defaultProps: {
+        MenuProps: getSelectMenuProps(),
+      },
+    },
+    MuiAutocomplete: {
+      defaultProps: {
+        slotProps: getAutocompleteSlotProps(),
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          minHeight: 48,
+        },
       },
     },
     MuiOutlinedInput: {

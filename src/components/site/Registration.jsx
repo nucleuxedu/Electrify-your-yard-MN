@@ -12,6 +12,7 @@ import {
   Typography,
 } from "@mui/material";
 import { api } from "@/lib/portal-api";
+import { getSelectSlotProps } from "@/lib/select-menu";
 import { LANGUAGES, PHONE } from "@/lib/site-constants";
 
 const EMPTY_FORM = {
@@ -72,35 +73,77 @@ export default function Registration() {
       component="section"
       id="register"
       sx={{
-        py: { xs: 6, md: 9 },
+        py: { xs: 4, sm: 6, md: 9 },
         bgcolor: "primary.main",
-        scrollMarginTop: 9,
+        scrollMarginTop: { xs: 8, md: 9 },
       }}
     >
-      <Container maxWidth="lg">
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
         <Stack
           direction={{ xs: "column", md: "row" }}
-          spacing={6}
-          sx={{ alignItems: "flex-start" }}
+          spacing={{ xs: 3, md: 6 }}
+          sx={{ alignItems: { xs: "stretch", md: "flex-start" } }}
         >
-          <Stack spacing={2} sx={{ flex: "1 1 300px", minWidth: 0 }}>
-            <Typography variant="h2" color="#fff">
+          <Stack
+            spacing={{ xs: 1.5, sm: 2 }}
+            sx={{ flex: "1 1 300px", minWidth: 0, width: "100%" }}
+          >
+            <Typography
+              variant="h2"
+              sx={{
+                color: "#fff",
+                fontSize: {
+                  xs: "clamp(1.5rem, 7vw, 2rem)",
+                  md: "clamp(1.75rem, 3.4vw, 2.25rem)",
+                },
+              }}
+            >
               Register your household
             </Typography>
-            <Typography sx={{ color: "#e3f0e8", fontSize: "1.0625rem" }}>
+            <Typography
+              sx={{
+                color: "#e3f0e8",
+                fontSize: { xs: "0.95rem", sm: "1.0625rem" },
+              }}
+            >
               One registration per home address. Businesses are not eligible.
             </Typography>
-            <Typography sx={{ color: "#e3f0e8", fontSize: "1.0625rem" }}>
+            <Typography
+              sx={{
+                color: "#e3f0e8",
+                fontSize: { xs: "0.95rem", sm: "1.0625rem" },
+              }}
+            >
               No government ID? A letter from a faith leader or a partner
               organization can be used instead. Call us and we will help.
             </Typography>
-            <Typography sx={{ color: "#e3f0e8", fontSize: "1.0625rem" }}>
+            <Typography
+              sx={{
+                color: "#e3f0e8",
+                fontSize: { xs: "0.95rem", sm: "1.0625rem" },
+              }}
+            >
               Prefer paper or phone? Call {PHONE}.
             </Typography>
           </Stack>
 
-          <Card sx={{ flex: "999 1 460px", minWidth: 0, width: "100%" }}>
-            <CardContent sx={{ p: { xs: 2.75, md: 4 } }}>
+          <Card
+            sx={{
+              flex: { xs: "0 0 auto", md: "999 1 460px" },
+              minWidth: 0,
+              width: "100%",
+              maxWidth: "100%",
+              height: "auto",
+              overflow: "visible",
+            }}
+          >
+            <CardContent
+              sx={{
+                p: { xs: 2, sm: 2.75, md: 4 },
+                "&:last-child": { pb: { xs: 2, sm: 2.75, md: 4 } },
+                overflow: "visible",
+              }}
+            >
               {done ? (
                 <Stack spacing={2} role="status">
                   <Typography variant="h3" color="text.primary">
@@ -110,7 +153,10 @@ export default function Registration() {
                   <Button
                     variant="outlined"
                     onClick={() => setDone("")}
-                    sx={{ alignSelf: "flex-start" }}
+                    sx={{
+                      alignSelf: { xs: "stretch", sm: "flex-start" },
+                      width: { xs: "100%", sm: "auto" },
+                    }}
                   >
                     Register another household
                   </Button>
@@ -120,9 +166,18 @@ export default function Registration() {
                   component="form"
                   onSubmit={submit}
                   noValidate
-                  sx={{ display: "flex", flexDirection: "column", gap: 2.25 }}
+                  sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: { xs: 1.75, sm: 2.25 },
+                    minWidth: 0,
+                  }}
                 >
-                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    spacing={2}
+                    sx={{ width: "100%" }}
+                  >
                     <TextField
                       label="First name"
                       name="first_name"
@@ -132,6 +187,7 @@ export default function Registration() {
                       onChange={onChange}
                       error={Boolean(errors.first_name)}
                       helperText={fieldError("first_name")}
+                      sx={{ minWidth: 0 }}
                     />
                     <TextField
                       label="Last name"
@@ -142,6 +198,7 @@ export default function Registration() {
                       onChange={onChange}
                       error={Boolean(errors.last_name)}
                       helperText={fieldError("last_name")}
+                      sx={{ minWidth: 0 }}
                     />
                   </Stack>
                   <TextField
@@ -163,7 +220,11 @@ export default function Registration() {
                     error={Boolean(errors.address_line2)}
                     helperText={fieldError("address_line2")}
                   />
-                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    spacing={2}
+                    sx={{ width: "100%" }}
+                  >
                     <TextField
                       label="City"
                       name="city"
@@ -173,6 +234,7 @@ export default function Registration() {
                       onChange={onChange}
                       error={Boolean(errors.city)}
                       helperText={fieldError("city")}
+                      sx={{ minWidth: 0 }}
                     />
                     <TextField
                       label="ZIP code"
@@ -186,9 +248,14 @@ export default function Registration() {
                       onChange={onChange}
                       error={Boolean(errors.zip_code)}
                       helperText={fieldError("zip_code")}
+                      sx={{ minWidth: 0 }}
                     />
                   </Stack>
-                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    spacing={2}
+                    sx={{ width: "100%" }}
+                  >
                     <TextField
                       label="Phone (optional)"
                       name="phone"
@@ -198,6 +265,7 @@ export default function Registration() {
                       onChange={onChange}
                       error={Boolean(errors.phone)}
                       helperText={fieldError("phone")}
+                      sx={{ minWidth: 0 }}
                     />
                     <TextField
                       label="Email (optional)"
@@ -208,6 +276,7 @@ export default function Registration() {
                       onChange={onChange}
                       error={Boolean(errors.email)}
                       helperText={fieldError("email")}
+                      sx={{ minWidth: 0 }}
                     />
                   </Stack>
                   <TextField
@@ -216,6 +285,9 @@ export default function Registration() {
                     name="preferred_language"
                     value={form.preferred_language}
                     onChange={onChange}
+                    slotProps={{
+                      select: getSelectSlotProps(),
+                    }}
                   >
                     {LANGUAGES.map(([value, label]) => (
                       <MenuItem key={value} value={value}>
@@ -223,7 +295,7 @@ export default function Registration() {
                       </MenuItem>
                     ))}
                   </TextField>
-                  <Box>
+                  <Box sx={{ minWidth: 0 }}>
                     <Typography
                       component="label"
                       htmlFor="field-proof"
@@ -242,7 +314,11 @@ export default function Registration() {
                       onChange={(event) =>
                         setFile(event.target.files[0] || null)
                       }
-                      sx={{ width: "100%" }}
+                      sx={{
+                        width: "100%",
+                        maxWidth: "100%",
+                        fontSize: { xs: "0.875rem", sm: "1rem" },
+                      }}
                     />
                     <Typography variant="body2" sx={{ mt: 0.75 }}>
                       Optional now. A PDF or a photo, up to 10 MB. You can also
@@ -285,7 +361,10 @@ export default function Registration() {
                     variant="contained"
                     size="large"
                     disabled={busy}
-                    sx={{ alignSelf: "flex-start" }}
+                    sx={{
+                      alignSelf: { xs: "stretch", sm: "flex-start" },
+                      width: { xs: "100%", sm: "auto" },
+                    }}
                   >
                     {busy ? "Sending…" : "Submit registration"}
                   </Button>

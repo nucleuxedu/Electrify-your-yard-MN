@@ -17,9 +17,12 @@ export default function PortalHeader({ active }) {
     color: isActive ? "text.primary" : "#d5ded8",
     bgcolor: isActive ? "#fff" : "transparent",
     border: "1.5px solid transparent",
-    minHeight: 44,
-    px: 1.75,
+    minHeight: 40,
+    px: { xs: 1.25, sm: 1.75 },
     fontWeight: 600,
+    fontSize: { xs: "0.8125rem", sm: "0.875rem" },
+    whiteSpace: "nowrap",
+    flex: { xs: "1 1 auto", sm: "0 0 auto" },
     "&:hover": {
       bgcolor: isActive ? "#fff" : "rgba(255,255,255,0.08)",
       color: isActive ? "text.primary" : "#fff",
@@ -31,28 +34,37 @@ export default function PortalHeader({ active }) {
       position="static"
       sx={{ bgcolor: "secondary.main", borderBottom: 0 }}
     >
-      <Container maxWidth="md">
+      <Container maxWidth="md" sx={{ px: { xs: 2, sm: 3 } }}>
         <Toolbar
           disableGutters
           sx={{
             py: 1.5,
-            gap: 2,
-            flexWrap: "wrap",
+            gap: 1.5,
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "stretch", sm: "center" },
             justifyContent: "space-between",
           }}
         >
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               sx={{
                 fontFamily: '"Space Grotesk", "Inter", sans-serif',
                 fontWeight: 700,
-                fontSize: "1.0625rem",
+                fontSize: { xs: "1rem", sm: "1.0625rem" },
                 color: "#fff",
               }}
             >
               Electrify Your Yard MN
             </Typography>
-            <Typography sx={{ color: "#c5d2ca", fontSize: "0.875rem" }}>
+            <Typography
+              sx={{
+                color: "#c5d2ca",
+                fontSize: "0.875rem",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
               {me?.retailer ? me.retailer.name : "Retailer portal"}
             </Typography>
           </Box>
@@ -63,7 +75,8 @@ export default function PortalHeader({ active }) {
             useFlexGap
             aria-label="Portal"
             sx={{
-              flexWrap: "wrap"
+              flexWrap: "wrap",
+              width: { xs: "100%", sm: "auto" },
             }}
           >
             <Button

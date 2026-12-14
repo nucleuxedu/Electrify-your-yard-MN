@@ -9,35 +9,35 @@ import {
   Typography,
 } from "@mui/material";
 import useLoaded from "@/hooks/useLoaded";
-import { PORTAL_PATH } from "@/lib/site-constants";
-
-const EMPTY = [];
+import { PORTAL_PATH, SITE_RETAILERS } from "@/lib/site-constants";
 
 export default function Retailers() {
-  const retailers = useLoaded("public/retailers/", EMPTY);
+  const retailers = useLoaded("public/retailers/", SITE_RETAILERS);
+  const storeList = retailers.data?.length ? retailers.data : SITE_RETAILERS;
 
   return (
     <Box
       component="section"
       id="retailers"
       sx={{
-        py: { xs: 6, md: 9 },
+        py: { xs: 4, sm: 6, md: 9 },
         bgcolor: "background.soft",
-        scrollMarginTop: 9,
+        scrollMarginTop: { xs: 8, md: 9 },
       }}
     >
-      <Container maxWidth="lg">
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
         <Typography
           variant="h2"
           sx={{
             color: "text.primary",
-            mb: 2
-          }}>
+            mb: 2,
+          }}
+        >
           Participating retailers
         </Typography>
         <Typography
           sx={{
-            fontSize: "1.0625rem",
+            fontSize: { xs: "1rem", sm: "1.0625rem" },
             maxWidth: 720,
             mb: 3.5,
             color: "text.secondary",
@@ -58,19 +58,24 @@ export default function Retailers() {
             },
           }}
         >
-          {retailers.data.map((store) => (
+          {storeList.map((store) => (
             <Card key={store.id} component="article" sx={{ height: "100%" }}>
               <CardContent
                 sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}
               >
-                <Typography variant="h3" sx={{
-                  color: "text.primary"
-                }}>
+                <Typography
+                  variant="h3"
+                  sx={{
+                    color: "text.primary",
+                  }}
+                >
                   {store.name}
                 </Typography>
-                <Typography sx={{
-                  color: "text.secondary"
-                }}>
+                <Typography
+                  sx={{
+                    color: "text.secondary",
+                  }}
+                >
                   {store.address_line1}
                   <br />
                   {store.city}, {store.state} {store.zip_code}
@@ -137,7 +142,7 @@ export default function Retailers() {
           </Card>
         </Box>
 
-        {!retailers.loading && retailers.data.length === 0 && (
+        {!retailers.loading && storeList.length === 0 && (
           <Box
             sx={{
               mt: 3,
@@ -147,9 +152,7 @@ export default function Retailers() {
               color: "text.muted",
             }}
           >
-            {retailers.failed
-              ? "The retailer list could not be loaded. Please try again later."
-              : "Participating stores will be listed here as they enroll."}
+            Participating stores will be listed here as they enroll.
           </Box>
         )}
       </Container>

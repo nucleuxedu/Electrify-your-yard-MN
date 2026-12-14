@@ -34,15 +34,18 @@ export default function Equipment() {
     <Box
       component="section"
       id="equipment"
-      sx={{ py: { xs: 6, md: 9 }, scrollMarginTop: 9 }}
+      sx={{
+        py: { xs: 4, sm: 6, md: 9 },
+        scrollMarginTop: { xs: 8, md: 9 },
+      }}
     >
-      <Container maxWidth="lg">
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
         <Typography variant="h2" sx={{ color: "text.primary", mb: 2 }}>
           Eligible equipment
         </Typography>
         <Typography
           sx={{
-            fontSize: "1.0625rem",
+            fontSize: { xs: "1rem", sm: "1.0625rem" },
             maxWidth: 720,
             mb: 3.5,
             color: "text.secondary",

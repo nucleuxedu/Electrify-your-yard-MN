@@ -6,6 +6,8 @@ import {
   Button,
   Card,
   CardContent,
+  Divider,
+  Stack,
   Table,
   TableBody,
   TableCell,
@@ -16,6 +18,59 @@ import {
 import { api, money } from "@/lib/portal-api";
 import { DEMO_SALES, isDemoToken } from "@/lib/portal-demo";
 import { usePortal } from "@/components/portal/PortalContext";
+
+function SaleCard({ sale, onUpload }) {
+  return (
+    <Box
+      sx={{
+        border: 1,
+        borderColor: "divider",
+        borderRadius: 1.5,
+        p: 2,
+        display: "flex",
+        flexDirection: "column",
+        gap: 1,
+      }}
+    >
+      <Stack
+        direction="row"
+        sx={{ justifyContent: "space-between", gap: 1, flexWrap: "wrap" }}
+      >
+        <Typography sx={{ fontWeight: 700, color: "text.primary" }}>
+          {sale.customer_name}
+        </Typography>
+        <Typography variant="body2">
+          {new Date(sale.created_at).toLocaleDateString()}
+        </Typography>
+      </Stack>
+      <Typography variant="body2">Coupon {sale.code}</Typography>
+      <Typography sx={{ color: "text.secondary" }}>
+        {sale.items.map((i) => i.description).join("; ")}
+      </Typography>
+      <Typography sx={{ fontWeight: 600 }}>
+        Grant share {money(sale.grant_share)}
+      </Typography>
+      <Divider sx={{ my: 0.5 }} />
+      {sale.status === "approved" ? (
+        <Button
+          onClick={() => onUpload(sale)}
+          sx={{
+            alignSelf: "flex-start",
+            textDecoration: "underline",
+            p: 0,
+            minWidth: 0,
+          }}
+        >
+          Needs invoice: upload
+        </Button>
+      ) : (
+        <Typography variant="body2">
+          {sale.status === "purchased" ? "Purchased" : "Cancelled"}
+        </Typography>
+      )}
+    </Box>
+  );
+}
 
 export default function HistoryList() {
   const router = useRouter();
@@ -47,19 +102,15 @@ export default function HistoryList() {
 
   if (error) return <Alert severity="error">{error}</Alert>;
   if (!sales) {
-    return (
-      <Typography sx={{
-        color: "text.muted"
-      }}>Loading…</Typography>
-    );
+    return <Typography sx={{ color: "text.muted" }}>Loading…</Typography>;
   }
   if (sales.length === 0) {
     return (
       <Card>
         <CardContent>
-          <Typography sx={{
-            color: "text.muted"
-          }}>No sales recorded yet.</Typography>
+          <Typography sx={{ color: "text.muted" }}>
+            No sales recorded yet.
+          </Typography>
         </CardContent>
       </Card>
     );
@@ -67,18 +118,37 @@ export default function HistoryList() {
 
   return (
     <Card>
-      <CardContent sx={{ p: 3 }}>
+      <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
         <Typography
           variant="h2"
           sx={{
             color: "text.primary",
-            fontSize: "1.25rem",
-            mb: 2
-          }}>
+            fontSize: { xs: "1.125rem", sm: "1.25rem" },
+            mb: 2,
+          }}
+        >
           Your store&apos;s sales
         </Typography>
-        <Box sx={{ overflowX: "auto" }}>
-          <Table size="small">
+
+        {/* Mobile / narrow: stacked cards */}
+        <Stack
+          spacing={1.5}
+          sx={{ display: { xs: "flex", md: "none" } }}
+        >
+          {sales.map((sale) => (
+            <SaleCard key={sale.id} sale={sale} onUpload={uploadInvoice} />
+          ))}
+        </Stack>
+
+        {/* Desktop: table */}
+        <Box
+          sx={{
+            display: { xs: "none", md: "block" },
+            overflowX: "auto",
+            WebkitOverflowScrolling: "touch",
+          }}
+        >
+          <Table size="small" sx={{ minWidth: 640 }}>
             <TableHead>
               <TableRow>
                 <TableCell>Date</TableCell>
@@ -107,7 +177,11 @@ export default function HistoryList() {
                     {sale.status === "approved" ? (
                       <Button
                         onClick={() => uploadInvoice(sale)}
-                        sx={{ textDecoration: "underline", p: 0, minWidth: 0 }}
+                        sx={{
+                          textDecoration: "underline",
+                          p: 0,
+                          minWidth: 0,
+                        }}
                       >
                         Needs invoice: upload
                       </Button>

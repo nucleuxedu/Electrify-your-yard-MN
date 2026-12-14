@@ -7,6 +7,7 @@ import {
   Typography,
 } from "@mui/material";
 import { CATEGORIES } from "@/lib/portal-constants";
+import { getSelectSlotProps } from "@/lib/select-menu";
 
 export default function ItemEditor({
   item,
@@ -22,6 +23,7 @@ export default function ItemEditor({
   const brandModels = models.filter((m) => String(m.brand_id) === item.brand);
   const otherModel = other || item.model === "other";
   const id = (name) => `item-${item.key}-${name}`;
+  const selectSlots = { select: getSelectSlotProps() };
 
   return (
     <Box
@@ -30,23 +32,29 @@ export default function ItemEditor({
         border: 1,
         borderColor: "divider",
         borderRadius: 1.25,
-        p: 2,
+        p: { xs: 1.5, sm: 2 },
         m: 0,
         display: "flex",
         flexDirection: "column",
         gap: 2,
+        minWidth: 0,
       }}
     >
       <Typography
         component="legend"
         sx={{
           fontWeight: 600,
-          px: 0.75
-        }}>
+          px: 0.75,
+        }}
+      >
         Item {index + 1}
       </Typography>
 
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={2}
+        sx={{ width: "100%" }}
+      >
         <TextField
           select
           label="Brand"
@@ -61,6 +69,8 @@ export default function ItemEditor({
             })
           }
           required
+          slotProps={selectSlots}
+          sx={{ minWidth: 0 }}
         >
           <MenuItem value="">Choose a brand</MenuItem>
           {brands.map((b) => (
@@ -80,6 +90,8 @@ export default function ItemEditor({
             onChange={(e) => set({ model: e.target.value })}
             disabled={!item.brand}
             required
+            slotProps={selectSlots}
+            sx={{ minWidth: 0 }}
           >
             <MenuItem value="">Choose a model</MenuItem>
             {brandModels.map((m) => (
@@ -93,7 +105,11 @@ export default function ItemEditor({
       </Stack>
 
       {otherModel && (
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={2}
+          sx={{ width: "100%" }}
+        >
           {other && (
             <TextField
               label="Brand name"
@@ -101,6 +117,7 @@ export default function ItemEditor({
               value={item.other_brand}
               onChange={(e) => set({ other_brand: e.target.value })}
               required
+              sx={{ minWidth: 0 }}
             />
           )}
           <TextField
@@ -109,6 +126,7 @@ export default function ItemEditor({
             value={item.other_model}
             onChange={(e) => set({ other_model: e.target.value })}
             required
+            sx={{ minWidth: 0 }}
           />
           <TextField
             select
@@ -117,6 +135,8 @@ export default function ItemEditor({
             value={item.category}
             onChange={(e) => set({ category: e.target.value })}
             required
+            slotProps={selectSlots}
+            sx={{ minWidth: 0 }}
           >
             <MenuItem value="">Choose a type</MenuItem>
             {CATEGORIES.map(([value, label]) => (
@@ -128,12 +148,17 @@ export default function ItemEditor({
         </Stack>
       )}
 
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={2}
+        sx={{ width: "100%" }}
+      >
         <TextField
           label="Serial number"
           id={id("sn")}
           value={item.serial_number}
           onChange={(e) => set({ serial_number: e.target.value })}
+          sx={{ minWidth: 0 }}
         />
         <TextField
           label="Price before tax ($)"
@@ -145,6 +170,7 @@ export default function ItemEditor({
           value={item.price}
           onChange={(e) => set({ price: e.target.value })}
           required
+          sx={{ minWidth: 0 }}
         />
       </Stack>
 

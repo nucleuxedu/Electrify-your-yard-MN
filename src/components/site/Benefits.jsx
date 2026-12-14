@@ -21,23 +21,24 @@ export default function Benefits() {
       component="section"
       id="benefits"
       sx={{
-        py: { xs: 6, md: 9 },
+        py: { xs: 4, sm: 6, md: 9 },
         bgcolor: "background.soft",
-        scrollMarginTop: 9,
+        scrollMarginTop: { xs: 8, md: 9 },
       }}
     >
-      <Container maxWidth="lg">
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
         <Typography
           variant="h2"
           sx={{
             color: "text.primary",
-            mb: 2
-          }}>
+            mb: 2,
+          }}
+        >
           Why electric
         </Typography>
         <Typography
           sx={{
-            fontSize: "1.0625rem",
+            fontSize: { xs: "1rem", sm: "1.0625rem" },
             maxWidth: 720,
             mb: 3.5,
             color: "text.secondary",

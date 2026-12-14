@@ -54,7 +54,12 @@ export default function LoginForm() {
       <CardContent
         component="form"
         onSubmit={submit}
-        sx={{ p: 3, display: "flex", flexDirection: "column", gap: 2 }}
+        sx={{
+          p: { xs: 2.5, sm: 3 },
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+        }}
       >
         <Typography
           variant="h1"
