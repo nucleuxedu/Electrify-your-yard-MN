@@ -7,7 +7,7 @@ const PRODUCTS = [
   {
     title: "Lawn mower",
     desc: "Push or self-propelled, battery or corded.",
-    photo: "/images/hero-mower.jpg",
+    photo: "/images/Lawn-mowers.jpg",
     icon: "/images/icon-mower.png",
     season: "Summer",
   },
@@ -28,14 +28,14 @@ const PRODUCTS = [
   {
     title: "Leaf blower",
     desc: "Clear leaves from walks and driveways.",
-    photo: "/images/leaf-blower.jpg",
+    photo: "/images/Leaf-blowers.jpg",
     icon: "/images/icon-blower.png",
     season: "Fall",
   },
   {
     title: "Snowblower",
     desc: "Clear the driveway on a battery charge.",
-    photo: "/images/snowblower.jpg",
+    photo: "/images/Snow-blowers.jpg",
     icon: "/images/icon-snow.png",
     season: "Winter",
   },
