@@ -1,33 +1,159 @@
-import {
-  Box,
-  Card,
-  CardContent,
-  Chip,
-  Container,
-  Typography,
-} from "@mui/material";
-import useLoaded from "@/hooks/useLoaded";
-import { SITE_BRANDS, SITE_MODELS } from "@/lib/site-equipment";
+import { useRef } from "react";
+import { Box, IconButton } from "@mui/material";
+import { ArrowLeft, ArrowRight, Ban } from "lucide-react";
+
+const PRODUCTS = [
+  {
+    title: "Lawn mower",
+    desc: "Push or self-propelled, battery or corded.",
+    photo: "/images/hero-mower.jpg",
+    icon: "/images/icon-mower.png",
+    season: "Summer",
+  },
+  {
+    title: "String trimmer",
+    desc: "Edges, fence lines and tight corners.",
+    photo: "/images/string-trimmer.jpg",
+    icon: "/images/icon-trimmer.png",
+    season: "Summer",
+  },
+  {
+    title: "Hedge trimmer",
+    desc: "Shape shrubs and hedges without fumes.",
+    photo: "/images/hedge-trimmer.jpg",
+    icon: "/images/icon-hedge.png",
+    season: "Spring – Fall",
+  },
+  {
+    title: "Leaf blower",
+    desc: "Clear leaves from walks and driveways.",
+    photo: "/images/leaf-blower.jpg",
+    icon: "/images/icon-blower.png",
+    season: "Fall",
+  },
+  {
+    title: "Snowblower",
+    desc: "Clear the driveway on a battery charge.",
+    photo: "/images/snowblower.jpg",
+    icon: "/images/icon-snow.png",
+    season: "Winter",
+  },
+];
+
+const scrollBtnSx = {
+  width: 56,
+  height: 56,
+  border: "1.5px solid #0F2A4A",
+  color: "#0F2A4A",
+  transition: "background-color 0.4s, color 0.4s",
+  "&:hover": {
+    bgcolor: "#0F2A4A",
+    color: "#8BC34A",
+  },
+};
+
+function ProductCard({ product }) {
+  return (
+    <Box
+      sx={{
+        scrollSnapAlign: "start",
+        flex: "0 0 auto",
+        width: { xs: "82vw", sm: 380, md: 400 },
+        bgcolor: "#fff",
+        border: "1px solid rgba(15, 42, 74, 0.08)",
+        transition:
+          "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s",
+        "&:hover": {
+          transform: "translateY(-8px)",
+          boxShadow: "rgba(11, 29, 51, 0.4) 0px 30px 60px -30px",
+          "& .photo": { transform: "scale(1.07)" },
+          "& .icon": { transform: "rotate(-8deg) scale(1.06)" },
+        },
+      }}
+    >
+      <Box
+        sx={{
+          position: "relative",
+          aspectRatio: "4 / 3.4",
+          overflow: "hidden",
+          clipPath: "polygon(0 0, 100% 0, 100% 88%, 0 100%)",
+        }}
+      >
+        <Box
+          component="img"
+          className="photo"
+          src={product.photo}
+          alt={product.title}
+          loading="lazy"
+          sx={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transition: "transform 1.1s cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+        />
+        <Box
+          sx={{
+            position: "absolute",
+            top: 14,
+            left: 14,
+            bgcolor: "rgba(11, 29, 51, 0.8)",
+            color: "#fff",
+            fontSize: 12,
+            fontWeight: 700,
+            letterSpacing: "0.14em",
+            px: 1.4,
+            py: 0.6,
+            textTransform: "uppercase",
+            backdropFilter: "blur(12px)",
+          }}
+        >
+          {product.season}
+        </Box>
+      </Box>
+      <Box sx={{ px: 3, pb: 3, pt: 1, display: "flex", gap: 2, alignItems: "center" }}>
+        <Box
+          component="img"
+          className="icon"
+          src={product.icon}
+          alt=""
+          sx={{
+            width: 84,
+            height: 84,
+            mt: -5,
+            bgcolor: "#fff",
+            borderRadius: "50%",
+            p: 0.5,
+            boxShadow: "rgba(11, 29, 51, 0.4) 0px 10px 24px -12px",
+            transition: "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+        />
+        <Box>
+          <Box
+            sx={{
+              fontFamily: '"Anton", Impact, sans-serif',
+              fontSize: 30,
+              textTransform: "uppercase",
+              lineHeight: 1,
+              color: "#0F2A4A",
+            }}
+          >
+            {product.title}
+          </Box>
+          <Box sx={{ fontSize: 14.5, color: "#3D4F63", mt: 0.6 }}>{product.desc}</Box>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
 
 export default function Equipment() {
-  const brands = useLoaded("public/brands/", SITE_BRANDS);
-  const models = useLoaded("public/models/", SITE_MODELS);
+  const trackRef = useRef(null);
 
-  const brandList = brands.data?.length ? brands.data : SITE_BRANDS;
-  const modelList = models.data?.length ? models.data : SITE_MODELS;
-
-  const groups = [];
-  for (const model of modelList) {
-    let group = groups.find((g) => g.category === model.category);
-    if (!group) {
-      group = {
-        category: model.category,
-        label: model.category_label || model.category,
-        models: [],
-      };
-      groups.push(group);
-    }
-    group.models.push(model);
+  function scrollByDir(dir) {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * (el.clientWidth * 0.85), behavior: "smooth" });
   }
 
   return (
@@ -35,166 +161,142 @@ export default function Equipment() {
       component="section"
       id="equipment"
       sx={{
-        py: { xs: 4, sm: 6, md: 9 },
-        scrollMarginTop: { xs: 8, md: 9 },
+        position: "relative",
+        bgcolor: "#EBF3EA",
+        color: "#0F2A4A",
+        py: { xs: 10, md: 16 },
+        overflow: "hidden",
+        scrollMarginTop: { xs: 10, md: 12 },
       }}
     >
-      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
-        <Typography variant="h2" sx={{ color: "text.primary", mb: 2 }}>
-          Eligible equipment
-        </Typography>
-        <Typography
+      <Box sx={{ maxWidth: 1360, mx: "auto", px: { xs: 2.5, sm: 4, md: 6 } }}>
+        <Box
           sx={{
-            fontSize: { xs: "1rem", sm: "1.0625rem" },
-            maxWidth: 720,
-            mb: 3.5,
-            color: "text.secondary",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            gap: 3,
           }}
         >
-          Any lawn or snow equipment powered only by electricity or battery
-          qualifies, with its battery and charger. Gas and hybrid equipment do
-          not. The brands and models below are examples, not recommendations, and
-          other brands qualify too.
-        </Typography>
-
-        {brandList.length > 0 && (
-          <>
-            <Typography
-              variant="h3"
-              sx={{ color: "text.primary", mt: 4.5, mb: 2 }}
-            >
-              Brands our retailers carry
-            </Typography>
+          <Box sx={{ maxWidth: 760 }}>
             <Box
-              component="ul"
               sx={{
-                display: "flex",
-                flexWrap: "wrap",
+                display: "inline-flex",
+                alignItems: "center",
                 gap: 1.5,
-                listStyle: "none",
-                m: 0,
-                p: 0,
+                fontSize: 12,
+                fontWeight: 700,
+                letterSpacing: "0.24em",
+                textTransform: "uppercase",
+                color: "#2E7D32",
               }}
             >
-              {brandList.map((brand) => (
-                <Box
-                  component="li"
-                  key={brand.id}
-                  sx={{
-                    border: 1,
-                    borderColor: "divider",
-                    borderRadius: 999,
-                    px: 2.25,
-                    py: 1,
-                    fontWeight: 600,
-                    bgcolor: "background.paper",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  {brand.logo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={brand.logo} alt={brand.name} height={28} />
-                  ) : (
-                    <span>{brand.name}</span>
-                  )}
-                </Box>
-              ))}
+              <Box sx={{ width: 32, height: 2, bgcolor: "currentColor" }} />
+              Eligible equipment
             </Box>
-          </>
-        )}
-
-        {groups.map((group) => (
-          <Box key={group.category}>
-            <Typography
-              variant="h3"
-              sx={{ color: "text.primary", mt: 4.5, mb: 2 }}
-            >
-              {group.label}
-            </Typography>
             <Box
+              component="h2"
               sx={{
-                display: "grid",
-                gap: 2.5,
-                gridTemplateColumns: {
-                  xs: "1fr",
-                  sm: "1fr 1fr",
-                  md: "repeat(3, 1fr)",
-                },
+                fontFamily: '"Anton", Impact, sans-serif',
+                textTransform: "uppercase",
+                lineHeight: 0.92,
+                fontWeight: 400,
+                mt: 2,
+                mb: 0,
+                fontSize: { xs: "2.5rem", sm: "3.2rem", md: "4.2rem" },
               }}
             >
-              {group.models.map((model) => (
-                <Card key={model.id} component="article" sx={{ height: "100%" }}>
-                  <CardContent
-                    sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}
-                  >
-                    {model.photo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <Box
-                        component="img"
-                        src={model.photo}
-                        alt={`${model.brand} ${model.name}`}
-                        sx={{
-                          width: "100%",
-                          aspectRatio: "4 / 3",
-                          objectFit: "cover",
-                          borderRadius: 1.25,
-                          bgcolor: "background.soft",
-                        }}
-                      />
-                    ) : (
-                      <Box
-                        aria-hidden="true"
-                        sx={{
-                          width: "100%",
-                          aspectRatio: "4 / 3",
-                          borderRadius: 1.25,
-                          bgcolor: "background.soft",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "text.muted",
-                          fontSize: "0.875rem",
-                        }}
-                      >
-                        Photo coming soon
-                      </Box>
-                    )}
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {model.brand}
-                    </Typography>
-                    <Typography variant="h4" sx={{ color: "text.primary" }}>
-                      {model.name}
-                    </Typography>
-                    {model.model_number && (
-                      <Typography variant="body2">
-                        Model {model.model_number}
-                      </Typography>
-                    )}
-                    {model.description && (
-                      <Typography sx={{ color: "text.secondary" }}>
-                        {model.description}
-                      </Typography>
-                    )}
-                    {model.is_kit && (
-                      <Chip
-                        label="Battery and charger included"
-                        size="small"
-                        sx={{
-                          alignSelf: "flex-start",
-                          bgcolor: "background.tint",
-                          color: "primary.dark",
-                          fontWeight: 600,
-                        }}
-                      />
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+              Plug in.{" "}
+              <Box component="span" sx={{ color: "#2E7D32", display: "block" }}>
+                Power the seasons.
+              </Box>
+            </Box>
+            <Box sx={{ mt: 3, color: "#3D4F63", fontSize: 16.5, lineHeight: 1.65 }}>
+              Any lawn or snow equipment powered only by electricity or battery qualifies,
+              with its battery and charger. The categories below are examples — other
+              brands and models qualify too.
             </Box>
           </Box>
+          <Box sx={{ display: "flex", gap: 1 }}>
+            <IconButton aria-label="Previous equipment" onClick={() => scrollByDir(-1)} sx={scrollBtnSx}>
+              <ArrowLeft size={20} />
+            </IconButton>
+            <IconButton aria-label="Next equipment" onClick={() => scrollByDir(1)} sx={scrollBtnSx}>
+              <ArrowRight size={20} />
+            </IconButton>
+          </Box>
+        </Box>
+      </Box>
+
+      <Box
+        ref={trackRef}
+        className="no-scrollbar"
+        sx={{
+          display: "flex",
+          gap: 3,
+          overflowX: "auto",
+          scrollSnapType: "x mandatory",
+          pb: 3,
+          pt: 1,
+          mt: { xs: 5, md: 7 },
+          mx: { xs: -2.5, sm: -4, md: -6 },
+          px: { xs: 2.5, sm: 4, md: 6 },
+          scrollPaddingLeft: { xs: 20, sm: 32, md: 48 },
+        }}
+      >
+        {PRODUCTS.map((p) => (
+          <ProductCard key={p.title} product={p} />
         ))}
-      </Container>
+        <Box
+          sx={{
+            scrollSnapAlign: "start",
+            flex: "0 0 auto",
+            width: { xs: "82vw", sm: 340 },
+            bgcolor: "#0F2A4A",
+            color: "#fff",
+            p: 4,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+          }}
+        >
+          <Box
+            sx={{
+              width: 64,
+              height: 64,
+              borderRadius: "50%",
+              border: "2px solid #8BC34A",
+              color: "#8BC34A",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            <Ban size={28} />
+          </Box>
+          <Box sx={{ mt: 4 }}>
+            <Box
+              sx={{
+                fontFamily: '"Anton", Impact, sans-serif',
+                fontSize: 40,
+                textTransform: "uppercase",
+                lineHeight: 1,
+              }}
+            >
+              Gas &amp; hybrid{" "}
+              <Box
+                component="span"
+                sx={{ fontFamily: '"Kaushan Script", cursive', color: "#8BC34A", fontSize: "0.85em" }}
+              >
+                don&rsquo;t qualify
+              </Box>
+            </Box>
+            <Box sx={{ mt: 1.5, color: "rgba(255,255,255,0.8)", fontSize: 15 }}>
+              Only equipment powered exclusively by electricity or battery is eligible.
+            </Box>
+          </Box>
+        </Box>
+      </Box>
     </Box>
   );
 }

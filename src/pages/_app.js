@@ -1,12 +1,12 @@
 import { ThemeProvider, CssBaseline } from "@mui/material";
 import { PortalProvider } from "@/components/portal/PortalContext";
 import theme from "@/theme";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/600.css";
-import "@fontsource/space-grotesk/700.css";
+import "@fontsource/anton";
+import "@fontsource/kaushan-script";
+import "@fontsource/bricolage-grotesque/400.css";
+import "@fontsource/bricolage-grotesque/500.css";
+import "@fontsource/bricolage-grotesque/600.css";
+import "@fontsource/bricolage-grotesque/700.css";
 import "@/styles/globals.css";
 
 export default function App({ Component, pageProps }) {

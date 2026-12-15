@@ -1,140 +1,167 @@
-import { useState } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
-  AppBar,
   Box,
-  Button,
-  Container,
-  Divider,
+  ButtonBase,
   Drawer,
   IconButton,
-  Link as MuiLink,
   List,
   ListItemButton,
   ListItemText,
-  Stack,
-  Toolbar,
 } from "@mui/material";
-import BoltIcon from "@mui/icons-material/Bolt";
-import MenuIcon from "@mui/icons-material/Menu";
-import CloseIcon from "@mui/icons-material/Close";
-import { PORTAL_PATH } from "@/lib/site-constants";
+import { Menu, X } from "lucide-react";
+import VoltLogo from "@/components/site/VoltLogo";
+import PillButton from "@/components/site/PillButton";
 
 const NAV = [
-  { href: "#how", label: "How it works" },
-  { href: "#benefits", label: "Why electric" },
+  { href: "#grant", label: "The Grant" },
+  { href: "#qualify", label: "Who Qualifies" },
+  { href: "#how", label: "How It Works" },
+  { href: "#why", label: "Why Electric" },
   { href: "#equipment", label: "Equipment" },
-  { href: "#retailers", label: "Retailers" },
+  { href: "#partners", label: "Partners" },
 ];
 
-export default function SiteHeader() {
-  const [open, setOpen] = useState(false);
+const navLinkSx = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  px: 1.6,
+  py: 1,
+  fontSize: 14.5,
+  fontWeight: 600,
+  color: "#0F2A4A",
+  position: "relative",
+  borderRadius: 0,
+  transition: "color 0.3s",
+  "&::after": {
+    content: '""',
+    position: "absolute",
+    left: 13,
+    right: 13,
+    bottom: 4,
+    height: 2,
+    bgcolor: "#7CB342",
+    transform: "scaleX(0)",
+    transformOrigin: "right center",
+    transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
+  },
+  "&:hover::after": {
+    transform: "scaleX(1)",
+    transformOrigin: "left center",
+  },
+};
 
-  function close() {
-    setOpen(false);
+export default function SiteHeader() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 24);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  function closeDrawer() {
+    setDrawerOpen(false);
   }
 
   return (
-    <AppBar position="sticky" color="inherit">
-      <Container maxWidth="lg">
-        <Toolbar
-          disableGutters
+    <>
+      <Box
+        component="header"
+        sx={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 50,
+          transition: "background-color 0.4s, box-shadow 0.4s, backdrop-filter 0.4s",
+          bgcolor: scrolled ? "rgba(246, 249, 241, 0.78)" : "transparent",
+          backdropFilter: scrolled ? "blur(18px)" : "none",
+          boxShadow: scrolled ? "0 1px 0 rgba(15, 42, 74, 0.08)" : "none",
+        }}
+      >
+        <Box
           sx={{
-            py: { xs: 1, md: 1.5 },
-            gap: 1.5,
-            minHeight: { xs: 56, md: 64 },
+            maxWidth: 1360,
+            mx: "auto",
+            height: 76,
+            display: "flex",
+            alignItems: "center",
             justifyContent: "space-between",
+            px: { xs: 2.5, sm: 4, md: 6 },
           }}
         >
-          <MuiLink
-            href="#top"
-            underline="none"
-            onClick={close}
+          <Box
             sx={{
-              color: "text.primary",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 1,
-              fontFamily: '"Space Grotesk", "Inter", sans-serif',
-              fontWeight: 700,
-              fontSize: { xs: "0.95rem", sm: "1.1rem", md: "1.25rem" },
-              lineHeight: 1.2,
-              minWidth: 0,
+              "& a:hover svg": {
+                transform: "rotate(-8deg) scale(1.05)",
+              },
+              "& a svg": {
+                transition: "transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
+              },
             }}
           >
-            <BoltIcon color="primary" sx={{ fontSize: { xs: 26, md: 30 }, flexShrink: 0 }} />
-            <Box
-              component="span"
-              sx={{
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Electrify Your Yard MN
-            </Box>
-          </MuiLink>
+            <VoltLogo size={40} />
+          </Box>
 
-          <Stack
+          <Box
             component="nav"
-            direction="row"
-            spacing={2.5}
-            useFlexGap
             aria-label="Main"
             sx={{
-              display: { xs: "none", md: "flex" },
+              display: { xs: "none", lg: "flex" },
               alignItems: "center",
+              gap: 0.5,
             }}
           >
             {NAV.map((item) => (
-              <MuiLink
+              <ButtonBase
                 key={item.href}
+                component="a"
                 href={item.href}
-                underline="none"
-                sx={{
-                  color: "text.primary",
-                  py: 1,
-                  fontSize: "0.9375rem",
-                  whiteSpace: "nowrap",
-                }}
+                sx={navLinkSx}
               >
                 {item.label}
-              </MuiLink>
+              </ButtonBase>
             ))}
-            <MuiLink
-              component={Link}
-              href={PORTAL_PATH}
-              underline="none"
+          </Box>
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Box sx={{ display: { xs: "none", sm: "block" } }}>
+              <PillButton href="#signup" variant="primary" sx={{ fontSize: { xs: 14.5, md: 14.5 }, py: 0.6 }}>
+                Sign up
+              </PillButton>
+            </Box>
+            <IconButton
+              aria-label="Menu"
+              onClick={() => setDrawerOpen(true)}
               sx={{
-                color: "text.primary",
-                py: 1,
-                fontSize: "0.9375rem",
-                whiteSpace: "nowrap",
+                display: { xs: "inline-flex", lg: "none" },
+                color: "#0F2A4A",
+                border: "1.5px solid #0F2A4A",
+                width: 46,
+                height: 46,
               }}
             >
-              Retailer login
-            </MuiLink>
-            <Button component="a" href="#register" variant="contained">
-              Register
-            </Button>
-          </Stack>
-
-          <IconButton
-            aria-label="Open menu"
-            onClick={() => setOpen(true)}
-            sx={{ display: { xs: "inline-flex", md: "none" }, color: "text.primary" }}
-          >
-            <MenuIcon />
-          </IconButton>
-        </Toolbar>
-      </Container>
+              <Menu size={20} strokeWidth={2} />
+            </IconButton>
+          </Box>
+        </Box>
+      </Box>
 
       <Drawer
         anchor="right"
-        open={open}
-        onClose={close}
+        open={drawerOpen}
+        onClose={closeDrawer}
         PaperProps={{
-          sx: { width: "min(100vw, 320px)", bgcolor: "background.paper" },
+          sx: {
+            width: "min(100vw, 340px)",
+            bgcolor: "#F6F9F1",
+            borderLeft: "1px solid rgba(15, 42, 74, 0.1)",
+          },
         }}
       >
         <Box
@@ -142,61 +169,41 @@ export default function SiteHeader() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            px: 2,
-            py: 1.5,
+            px: 2.5,
+            py: 2,
+            borderBottom: "1px solid rgba(15, 42, 74, 0.1)",
           }}
         >
-          <Box
-            sx={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 1,
-              fontFamily: '"Space Grotesk", "Inter", sans-serif',
-              fontWeight: 700,
-            }}
-          >
-            <BoltIcon color="primary" />
-            Menu
-          </Box>
-          <IconButton aria-label="Close menu" onClick={close}>
-            <CloseIcon />
+          <VoltLogo size={36} />
+          <IconButton aria-label="Close menu" onClick={closeDrawer} sx={{ color: "#0F2A4A" }}>
+            <X size={22} />
           </IconButton>
         </Box>
-        <Divider />
-        <List component="nav" aria-label="Mobile" sx={{ px: 1, py: 1 }}>
+        <List component="nav" aria-label="Mobile" sx={{ px: 1.5, py: 1 }}>
           {NAV.map((item) => (
             <ListItemButton
               key={item.href}
               component="a"
               href={item.href}
-              onClick={close}
-              sx={{ borderRadius: 1, minHeight: 48 }}
+              onClick={closeDrawer}
+              sx={{
+                borderRadius: 2,
+                minHeight: 52,
+                fontWeight: 600,
+                color: "#0F2A4A",
+                "&:hover": { bgcolor: "#EBF3EA" },
+              }}
             >
               <ListItemText primary={item.label} />
             </ListItemButton>
           ))}
-          <ListItemButton
-            component={Link}
-            href={PORTAL_PATH}
-            onClick={close}
-            sx={{ borderRadius: 1, minHeight: 48 }}
-          >
-            <ListItemText primary="Retailer login" />
-          </ListItemButton>
         </List>
-        <Box sx={{ px: 2, pb: 3 }}>
-          <Button
-            component="a"
-            href="#register"
-            variant="contained"
-            fullWidth
-            size="large"
-            onClick={close}
-          >
-            Register
-          </Button>
+        <Box sx={{ px: 2.5, pb: 3, pt: 1 }}>
+          <PillButton href="#signup" variant="primary" onClick={closeDrawer} sx={{ width: "100%" }}>
+            Sign up
+          </PillButton>
         </Box>
       </Drawer>
-    </AppBar>
+    </>
   );
 }

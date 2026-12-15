@@ -1,383 +1,378 @@
 import { useState } from "react";
 import {
-  Alert,
   Box,
-  Button,
-  Card,
-  CardContent,
-  Container,
   MenuItem,
-  Stack,
   TextField,
-  Typography,
+  ToggleButton,
+  ToggleButtonGroup,
 } from "@mui/material";
-import { api } from "@/lib/portal-api";
+import {
+  CalendarClock,
+  Home,
+  IdCard,
+  Mail,
+} from "lucide-react";
+import PillButton from "@/components/site/PillButton";
 import { getSelectSlotProps } from "@/lib/select-menu";
-import { LANGUAGES, PHONE } from "@/lib/site-constants";
+import { LANGUAGES } from "@/lib/site-constants";
 
-const EMPTY_FORM = {
-  first_name: "",
-  last_name: "",
-  address_line1: "",
-  address_line2: "",
-  city: "",
-  zip_code: "",
-  phone: "",
-  email: "",
-  preferred_language: "en",
-  website: "",
+const REACH_OPTIONS = [
+  ["phone", "Phone call"],
+  ["text", "Text message"],
+  ["email", "Email"],
+];
+
+const EQUIPMENT_OPTIONS = [
+  "Lawn mower",
+  "String trimmer",
+  "Hedge trimmer",
+  "Leaf blower",
+  "Snowblower",
+  "Other",
+];
+
+const fieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "32px",
+    bgcolor: "#fff",
+  },
 };
 
 export default function Registration() {
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [file, setFile] = useState(null);
-  const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState("");
-  const [done, setDone] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState({
+    full_name: "",
+    phone: "",
+    email: "",
+    street: "",
+    city: "",
+    zip: "",
+    language: "en",
+    reach: "phone",
+    rent_own: "rent",
+    equipment: [],
+  });
 
-  const onChange = (event) =>
-    setForm({ ...form, [event.target.name]: event.target.value });
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  async function submit(event) {
-    event.preventDefault();
-    setBusy(true);
-    setErrors({});
-    setMessage("");
-    const body = new FormData();
-    Object.entries({ ...form, state: "MN" }).forEach(([key, value]) =>
-      body.append(key, value)
-    );
-    if (file) body.append("proof_of_address", file);
-    try {
-      const reply = await api("public/registrations/", {
-        method: "POST",
-        form: body,
-      });
-      setDone(reply.detail);
-      setForm(EMPTY_FORM);
-      setFile(null);
-    } catch (error) {
-      setErrors(error.fields || {});
-      setMessage(error.message);
-    } finally {
-      setBusy(false);
-    }
+  function onEquipment(_, next) {
+    if (!next) return;
+    const list = Array.isArray(next) ? next : [next];
+    if (list.length <= 2) setForm({ ...form, equipment: list });
   }
 
-  const fieldError = (name) =>
-    errors[name] ? [].concat(errors[name]).join(" ") : "";
+  function submit(e) {
+    e.preventDefault();
+    if (!form.phone.trim() && !form.email.trim()) return;
+    setSubmitted(true);
+  }
 
   return (
     <Box
       component="section"
-      id="register"
+      id="signup"
+      className="grain"
       sx={{
-        py: { xs: 4, sm: 6, md: 9 },
-        bgcolor: "primary.main",
-        scrollMarginTop: { xs: 8, md: 9 },
+        position: "relative",
+        overflow: "hidden",
+        bgcolor: "#1B5E20",
+        color: "#fff",
+        py: { xs: 10, md: 16 },
+        scrollMarginTop: { xs: 10, md: 12 },
       }}
     >
-      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
-        <Stack
-          direction={{ xs: "column", md: "row" }}
-          spacing={{ xs: 3, md: 6 }}
-          sx={{ alignItems: { xs: "stretch", md: "flex-start" } }}
-        >
-          <Stack
-            spacing={{ xs: 1.5, sm: 2 }}
-            sx={{ flex: "1 1 300px", minWidth: 0, width: "100%" }}
-          >
-            <Typography
-              variant="h2"
-              sx={{
-                color: "#fff",
-                fontSize: {
-                  xs: "clamp(1.5rem, 7vw, 2rem)",
-                  md: "clamp(1.75rem, 3.4vw, 2.25rem)",
-                },
-              }}
-            >
-              Register your household
-            </Typography>
-            <Typography
-              sx={{
-                color: "#e3f0e8",
-                fontSize: { xs: "0.95rem", sm: "1.0625rem" },
-              }}
-            >
-              One registration per home address. Businesses are not eligible.
-            </Typography>
-            <Typography
-              sx={{
-                color: "#e3f0e8",
-                fontSize: { xs: "0.95rem", sm: "1.0625rem" },
-              }}
-            >
-              No government ID? A letter from a faith leader or a partner
-              organization can be used instead. Call us and we will help.
-            </Typography>
-            <Typography
-              sx={{
-                color: "#e3f0e8",
-                fontSize: { xs: "0.95rem", sm: "1.0625rem" },
-              }}
-            >
-              Prefer paper or phone? Call {PHONE}.
-            </Typography>
-          </Stack>
-
-          <Card
+      <Box
+        sx={{
+          position: "absolute",
+          inset: 0,
+          opacity: 0.12,
+          backgroundImage: "radial-gradient(#fff 1px, transparent 1px)",
+          backgroundSize: "18px 18px",
+          maskImage: "linear-gradient(#000, transparent 60%)",
+          pointerEvents: "none",
+          zIndex: 1,
+        }}
+      />
+      <Box
+        sx={{
+          position: "relative",
+          zIndex: 2,
+          maxWidth: 1360,
+          mx: "auto",
+          px: { xs: 2.5, sm: 4, md: 6 },
+          display: "grid",
+          gap: { xs: 6, md: 8 },
+          gridTemplateColumns: { xs: "1fr", md: "0.95fr 1.1fr" },
+        }}
+      >
+        <Box>
+          <Box
             sx={{
-              flex: { xs: "0 0 auto", md: "999 1 460px" },
-              minWidth: 0,
-              width: "100%",
-              maxWidth: "100%",
-              height: "auto",
-              overflow: "visible",
+              width: 96,
+              height: 96,
+              borderRadius: "50%",
+              border: "3px solid #fff",
+              display: "grid",
+              placeItems: "center",
+              color: "#fff",
             }}
           >
-            <CardContent
+            <Mail size={42} strokeWidth={1.6} />
+          </Box>
+          <Box
+            component="h2"
+            sx={{
+              fontFamily: '"Anton", Impact, sans-serif',
+              textTransform: "uppercase",
+              lineHeight: 0.92,
+              fontWeight: 400,
+              mt: 4,
+              mb: 0,
+              fontSize: { xs: "2.8rem", sm: "4rem", md: "5.2rem" },
+            }}
+          >
+            Sign up to receive{" "}
+            <Box component="span" sx={{ color: "#8BC34A", display: "block" }}>
+              more info!
+            </Box>
+          </Box>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 2,
+              mt: 4,
+              fontSize: { xs: 17, md: 20 },
+            }}
+          >
+            <Box
               sx={{
-                p: { xs: 2, sm: 2.75, md: 4 },
-                "&:last-child": { pb: { xs: 2, sm: 2.75, md: 4 } },
-                overflow: "visible",
+                width: 56,
+                height: 56,
+                flexShrink: 0,
+                borderRadius: "50%",
+                bgcolor: "rgba(255,255,255,0.12)",
+                display: "grid",
+                placeItems: "center",
               }}
             >
-              {done ? (
-                <Stack spacing={2} role="status">
-                  <Typography variant="h3" color="text.primary">
-                    Thank you
-                  </Typography>
-                  <Typography color="text.secondary">{done}</Typography>
-                  <Button
-                    variant="outlined"
-                    onClick={() => setDone("")}
-                    sx={{
-                      alignSelf: { xs: "stretch", sm: "flex-start" },
-                      width: { xs: "100%", sm: "auto" },
-                    }}
-                  >
-                    Register another household
-                  </Button>
-                </Stack>
-              ) : (
-                <Box
-                  component="form"
-                  onSubmit={submit}
-                  noValidate
-                  sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: { xs: 1.75, sm: 2.25 },
-                    minWidth: 0,
-                  }}
+              <CalendarClock size={26} />
+            </Box>
+            <span>
+              We will open the application soon.{" "}
+              <Box
+                component="b"
+                sx={{
+                  color: "#8BC34A",
+                  fontFamily: '"Kaushan Script", cursive',
+                  fontWeight: 400,
+                  fontSize: "1.2em",
+                }}
+              >
+                Stay tuned!
+              </Box>
+            </span>
+          </Box>
+          <Box
+            sx={{
+              mt: 5,
+              p: 3,
+              border: "1px solid rgba(255,255,255,0.25)",
+              bgcolor: "rgba(11, 29, 51, 0.25)",
+            }}
+          >
+            <Box
+              sx={{
+                fontSize: 12,
+                letterSpacing: "0.2em",
+                fontWeight: 700,
+                color: "#8BC34A",
+              }}
+            >
+              HAVE THESE READY WHEN YOU APPLY
+            </Box>
+            <Box sx={{ display: "flex", gap: 1.5, alignItems: "center", mt: 2, fontSize: 15.5 }}>
+              <IdCard size={20} color="#8BC34A" />
+              Your ID (no government ID? MCCA can confirm in person)
+            </Box>
+            <Box sx={{ display: "flex", gap: 1.5, alignItems: "center", mt: 2, fontSize: 15.5 }}>
+              <Home size={20} color="#8BC34A" />
+              A proof of address
+            </Box>
+            <Box sx={{ mt: 2.5, fontSize: 14.5, color: "rgba(255,255,255,0.82)" }}>
+              Prefer paper? Pick up a form at a partner church or organization.
+            </Box>
+          </Box>
+        </Box>
+
+        <Box
+          component="form"
+          onSubmit={submit}
+          sx={{
+            bgcolor: "#EBF3EA",
+            color: "#0F2A4A",
+            p: { xs: 3, md: 5 },
+            boxShadow: "rgba(0,0,0,0.5) 0px 40px 80px -40px",
+          }}
+        >
+          {submitted ? (
+            <Box sx={{ py: 4 }}>
+              <Box
+                sx={{
+                  fontFamily: '"Anton", Impact, sans-serif',
+                  textTransform: "uppercase",
+                  fontSize: 32,
+                  lineHeight: 1.1,
+                }}
+              >
+                You&rsquo;re on the list!
+              </Box>
+              <Box sx={{ mt: 2, color: "#3D4F63", fontSize: 16, lineHeight: 1.6 }}>
+                Thanks for your interest. We&rsquo;ll reach out when applications open.
+              </Box>
+            </Box>
+          ) : (
+            <>
+              <Box
+                sx={{
+                  fontFamily: '"Anton", Impact, sans-serif',
+                  textTransform: "uppercase",
+                  fontSize: { xs: 30, md: 36 },
+                  lineHeight: 1,
+                }}
+              >
+                Interest form
+              </Box>
+              <Box sx={{ mt: 1, color: "#3D4F63", fontSize: 15 }}>
+                Takes about 2 minutes. A phone number or email is required.
+              </Box>
+              <Box
+                sx={{
+                  mt: 3,
+                  display: "grid",
+                  gap: 2,
+                  gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+                }}
+              >
+                <TextField
+                  label="Full name"
+                  name="full_name"
+                  required
+                  value={form.full_name}
+                  onChange={onChange}
+                  sx={{ ...fieldSx, gridColumn: { sm: "span 2" } }}
+                />
+                <TextField
+                  label="Phone"
+                  name="phone"
+                  type="tel"
+                  value={form.phone}
+                  onChange={onChange}
+                  sx={fieldSx}
+                />
+                <TextField
+                  label="Email"
+                  name="email"
+                  type="email"
+                  value={form.email}
+                  onChange={onChange}
+                  sx={fieldSx}
+                />
+                <TextField
+                  label="Street address"
+                  name="street"
+                  required
+                  value={form.street}
+                  onChange={onChange}
+                  sx={{ ...fieldSx, gridColumn: { sm: "span 2" } }}
+                />
+                <TextField
+                  label="City"
+                  name="city"
+                  required
+                  value={form.city}
+                  onChange={onChange}
+                  sx={fieldSx}
+                />
+                <TextField
+                  label="ZIP code"
+                  name="zip"
+                  required
+                  value={form.zip}
+                  onChange={onChange}
+                  slotProps={{ htmlInput: { maxLength: 5, inputMode: "numeric" } }}
+                  sx={fieldSx}
+                />
+                <TextField
+                  select
+                  label="Preferred language"
+                  name="language"
+                  value={form.language}
+                  onChange={onChange}
+                  slotProps={{ select: getSelectSlotProps() }}
+                  sx={fieldSx}
                 >
-                  <Stack
-                    direction={{ xs: "column", sm: "row" }}
-                    spacing={2}
-                    sx={{ width: "100%" }}
-                  >
-                    <TextField
-                      label="First name"
-                      name="first_name"
-                      autoComplete="given-name"
-                      required
-                      value={form.first_name}
-                      onChange={onChange}
-                      error={Boolean(errors.first_name)}
-                      helperText={fieldError("first_name")}
-                      sx={{ minWidth: 0 }}
-                    />
-                    <TextField
-                      label="Last name"
-                      name="last_name"
-                      autoComplete="family-name"
-                      required
-                      value={form.last_name}
-                      onChange={onChange}
-                      error={Boolean(errors.last_name)}
-                      helperText={fieldError("last_name")}
-                      sx={{ minWidth: 0 }}
-                    />
-                  </Stack>
-                  <TextField
-                    label="Home street address"
-                    name="address_line1"
-                    autoComplete="address-line1"
-                    required
-                    value={form.address_line1}
-                    onChange={onChange}
-                    error={Boolean(errors.address_line1)}
-                    helperText={fieldError("address_line1")}
-                  />
-                  <TextField
-                    label="Apartment or unit (if any)"
-                    name="address_line2"
-                    autoComplete="address-line2"
-                    value={form.address_line2}
-                    onChange={onChange}
-                    error={Boolean(errors.address_line2)}
-                    helperText={fieldError("address_line2")}
-                  />
-                  <Stack
-                    direction={{ xs: "column", sm: "row" }}
-                    spacing={2}
-                    sx={{ width: "100%" }}
-                  >
-                    <TextField
-                      label="City"
-                      name="city"
-                      autoComplete="address-level2"
-                      required
-                      value={form.city}
-                      onChange={onChange}
-                      error={Boolean(errors.city)}
-                      helperText={fieldError("city")}
-                      sx={{ minWidth: 0 }}
-                    />
-                    <TextField
-                      label="ZIP code"
-                      name="zip_code"
-                      autoComplete="postal-code"
-                      slotProps={{
-                        htmlInput: { maxLength: 5, inputMode: "numeric" },
-                      }}
-                      required
-                      value={form.zip_code}
-                      onChange={onChange}
-                      error={Boolean(errors.zip_code)}
-                      helperText={fieldError("zip_code")}
-                      sx={{ minWidth: 0 }}
-                    />
-                  </Stack>
-                  <Stack
-                    direction={{ xs: "column", sm: "row" }}
-                    spacing={2}
-                    sx={{ width: "100%" }}
-                  >
-                    <TextField
-                      label="Phone (optional)"
-                      name="phone"
-                      type="tel"
-                      autoComplete="tel"
-                      value={form.phone}
-                      onChange={onChange}
-                      error={Boolean(errors.phone)}
-                      helperText={fieldError("phone")}
-                      sx={{ minWidth: 0 }}
-                    />
-                    <TextField
-                      label="Email (optional)"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      value={form.email}
-                      onChange={onChange}
-                      error={Boolean(errors.email)}
-                      helperText={fieldError("email")}
-                      sx={{ minWidth: 0 }}
-                    />
-                  </Stack>
-                  <TextField
-                    select
-                    label="Preferred language"
-                    name="preferred_language"
-                    value={form.preferred_language}
-                    onChange={onChange}
-                    slotProps={{
-                      select: getSelectSlotProps(),
-                    }}
-                  >
-                    {LANGUAGES.map(([value, label]) => (
-                      <MenuItem key={value} value={value}>
-                        {label}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography
-                      component="label"
-                      htmlFor="field-proof"
-                      variant="body2"
-                      color="text.primary"
-                      sx={{ fontWeight: 600, display: "block", mb: 0.75 }}
-                    >
-                      Proof of address (utility bill, lease, state ID or bank
-                      statement)
-                    </Typography>
-                    <Box
-                      component="input"
-                      id="field-proof"
-                      type="file"
-                      accept="application/pdf,image/jpeg,image/png,image/heic,image/webp"
-                      onChange={(event) =>
-                        setFile(event.target.files[0] || null)
-                      }
-                      sx={{
-                        width: "100%",
-                        maxWidth: "100%",
-                        fontSize: { xs: "0.875rem", sm: "1rem" },
-                      }}
-                    />
-                    <Typography variant="body2" sx={{ mt: 0.75 }}>
-                      Optional now. A PDF or a photo, up to 10 MB. You can also
-                      show it to us in person.
-                    </Typography>
-                    {errors.proof_of_address && (
-                      <Typography
-                        color="error"
-                        variant="body2"
-                        sx={{ mt: 0.5 }}
-                      >
-                        {[].concat(errors.proof_of_address).join(" ")}
-                      </Typography>
-                    )}
-                  </Box>
-                  <Box
-                    className="hp"
-                    aria-hidden="true"
-                    sx={{
-                      position: "absolute",
-                      left: -9999,
-                      width: 1,
-                      height: 1,
-                      overflow: "hidden",
-                    }}
-                  >
-                    <label htmlFor="field-website">Leave this field empty</label>
-                    <input
-                      id="field-website"
-                      name="website"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={form.website}
-                      onChange={onChange}
-                    />
-                  </Box>
-                  {message && <Alert severity="error">{message}</Alert>}
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    size="large"
-                    disabled={busy}
-                    sx={{
-                      alignSelf: { xs: "stretch", sm: "flex-start" },
-                      width: { xs: "100%", sm: "auto" },
-                    }}
-                  >
-                    {busy ? "Sending…" : "Submit registration"}
-                  </Button>
-                  <Typography variant="body2">
-                    We use your information only to check eligibility and issue
-                    your coupon code. [PRIVACY NOTICE WORDING]
-                  </Typography>
+                  {LANGUAGES.map(([value, label]) => (
+                    <MenuItem key={value} value={value}>
+                      {label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+                <TextField
+                  select
+                  label="Best way to reach you"
+                  name="reach"
+                  value={form.reach}
+                  onChange={onChange}
+                  slotProps={{ select: getSelectSlotProps() }}
+                  sx={fieldSx}
+                >
+                  {REACH_OPTIONS.map(([value, label]) => (
+                    <MenuItem key={value} value={value}>
+                      {label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Box>
+
+              <Box sx={{ mt: 3, fontWeight: 700, fontSize: 14 }}>My home</Box>
+              <ToggleButtonGroup
+                exclusive
+                value={form.rent_own}
+                onChange={(_, v) => v && setForm({ ...form, rent_own: v })}
+                sx={{ mt: 1 }}
+              >
+                <ToggleButton value="rent">Rent my home</ToggleButton>
+                <ToggleButton value="own">Own my home</ToggleButton>
+              </ToggleButtonGroup>
+
+              <Box sx={{ mt: 3, fontWeight: 700, fontSize: 14 }}>
+                Equipment I&rsquo;m interested in{" "}
+                <Box component="span" sx={{ fontWeight: 500, color: "#3D4F63" }}>
+                  (up to 2)
                 </Box>
-              )}
-            </CardContent>
-          </Card>
-        </Stack>
-      </Container>
+              </Box>
+              <ToggleButtonGroup
+                value={form.equipment}
+                onChange={onEquipment}
+                sx={{ mt: 1 }}
+              >
+                {EQUIPMENT_OPTIONS.map((label) => (
+                  <ToggleButton key={label} value={label}>
+                    {label}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+
+              <Box sx={{ mt: 4 }}>
+                <PillButton type="submit" variant="primary">
+                  Count me in
+                </PillButton>
+              </Box>
+            </>
+          )}
+        </Box>
+      </Box>
     </Box>
   );
 }
