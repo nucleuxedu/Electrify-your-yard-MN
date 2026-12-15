@@ -1,7 +1,9 @@
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { Box } from "@mui/material";
+import { AnimatePresence, motion } from "motion/react";
 import { HandCoins, Zap } from "lucide-react";
 import PillButton from "@/components/site/PillButton";
+import { EASE, FadeIn } from "@/components/site/FadeUp";
 
 const STATS = [
   { value: "$1M", label: "state fund for the pilot" },
@@ -9,8 +11,58 @@ const STATS = [
   { value: "06.30.27", label: "last day funds are available" },
 ];
 
+const SLIDES = [
+  {
+    src: "/images/hero-mower.jpg",
+    alt: "Battery lawn mower",
+    label: "Battery lawn mower",
+  },
+  {
+    src: "/images/string-trimmer.jpg",
+    alt: "Cordless string trimmer",
+    label: "Cordless string trimmer",
+  },
+  {
+    src: "/images/winter-street.jpg",
+    alt: "Electric snowblower",
+    label: "Electric snowblower",
+  },
+];
+
+const WORDS = [
+  { text: "Electric", color: "#4E8A21" },
+  { text: "Landscaping", color: "#1B5E20" },
+  { text: "Grant.", color: "#0F2A4A" },
+];
+
+const wordParent = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.18, delayChildren: 0.15 } },
+};
+
+const wordChild = {
+  hidden: { y: "110%" },
+  show: {
+    y: "0%",
+    transition: { duration: 0.9, ease: EASE },
+  },
+};
+
+const MotionBox = motion.create(Box);
+
 export default function Hero() {
   const circleId = useId().replace(/:/g, "");
+  const [slide, setSlide] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSlide((i) => (i + 1) % SLIDES.length);
+    }, 4200);
+    return () => clearInterval(id);
+  }, []);
+
+  const current = SLIDES[slide];
+  const indexLabel = `${String(slide + 1).padStart(2, "0")}/${String(SLIDES.length).padStart(2, "0")}`;
 
   return (
     <Box
@@ -53,22 +105,25 @@ export default function Hero() {
         }}
       >
         <Box>
-          <Box
-            sx={{
-              fontFamily: '"Kaushan Script", cursive',
-              color: "#0F2A4A",
-              transform: "rotate(-4deg)",
-              transformOrigin: "left center",
-              mb: 1,
-              ml: 0.5,
-              fontSize: { xs: 30, md: 44 },
-            }}
-          >
-            Sign up for the
-          </Box>
+          <FadeIn delay={0.1}>
+            <Box
+              sx={{
+                fontFamily: '"Kaushan Script", cursive',
+                color: "#0F2A4A",
+                transform: "rotate(-4deg)",
+                transformOrigin: "left center",
+                mb: 1,
+                ml: 0.5,
+                fontSize: { xs: 30, md: 44 },
+              }}
+            >
+              Sign up for the
+            </Box>
+          </FadeIn>
 
           <Box
             component="h1"
+            data-testid="hero-headline"
             sx={{
               m: 0,
               fontFamily: '"Anton", Impact, sans-serif',
@@ -83,130 +138,160 @@ export default function Hero() {
               },
             }}
           >
-            <Box component="span" sx={{ display: "block", color: "#4E8A21" }}>
-              Electric
-            </Box>
-            <Box component="span" sx={{ display: "block", color: "#1B5E20" }}>
-              Landscaping
-            </Box>
-            <Box component="span" sx={{ display: "block", color: "#0F2A4A" }}>
-              Grant.
-            </Box>
-          </Box>
-
-          <Box sx={{ mt: 2.5, height: 10, width: { xs: 220, md: 340 } }}>
-            <Box
-              component="svg"
-              viewBox="0 0 340 10"
-              width="100%"
-              height="10"
-              preserveAspectRatio="none"
+            <MotionBox
+              variants={wordParent}
+              initial="hidden"
+              animate="show"
+              sx={{ display: "block" }}
             >
-              <path
-                d="M2 7 C 90 1, 220 1, 338 5"
-                stroke="#7CB342"
-                strokeWidth="4"
-                fill="none"
-                strokeLinecap="round"
-              />
-            </Box>
-          </Box>
-
-          <Box
-            sx={{
-              display: "flex",
-              gap: 2.5,
-              alignItems: "flex-start",
-              mt: 4,
-              maxWidth: 560,
-            }}
-          >
-            <Box
-              sx={{
-                flexShrink: 0,
-                width: 64,
-                height: 64,
-                borderRadius: "50%",
-                bgcolor: "#2E7D32",
-                color: "#fff",
-                display: "grid",
-                placeItems: "center",
-                boxShadow: "0 0 0 6px #EBF3EA",
-              }}
-            >
-              <HandCoins size={30} strokeWidth={2} />
-            </Box>
-            <Box
-              sx={{
-                lineHeight: 1.55,
-                color: "#0F2A4A",
-                fontSize: { xs: 16, md: 19 },
-              }}
-            >
-              Get a new electric lawnmower or snowblower for{" "}
-              <Box component="b" sx={{ color: "#2E7D32" }}>
-                75% off
-              </Box>{" "}
-              with grant money —{" "}
-              <Box
-                component="span"
-                sx={{
-                  bgcolor: "#8BC34A",
-                  color: "#0B1D33",
-                  px: 1,
-                  borderRadius: 2,
-                  fontWeight: 700,
-                }}
-              >
-                up to $750
-              </Box>{" "}
-              for Minnesota residents buying electric or battery-powered lawn and snow equipment.
-            </Box>
-          </Box>
-
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mt: 4.5 }}>
-            <PillButton href="#signup" variant="primary">
-              Sign up for updates
-            </PillButton>
-            <PillButton href="#how" variant="outline">
-              How it works
-            </PillButton>
-          </Box>
-
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              borderTop: "1px solid rgba(15, 42, 74, 0.15)",
-              maxWidth: 600,
-              mt: { xs: 6, md: 8 },
-            }}
-          >
-            {STATS.map((stat, i) => (
-              <Box
-                key={stat.value}
-                sx={{
-                  pt: 2,
-                  pr: 1.5,
-                  pl: i === 0 ? 0 : 1.5,
-                  borderLeft: i === 0 ? "none" : "1px solid rgba(15, 42, 74, 0.15)",
-                }}
-              >
+              {WORDS.map((word) => (
                 <Box
+                  key={word.text}
+                  component="span"
+                  sx={{ display: "block", overflow: "hidden" }}
+                >
+                  <MotionBox
+                    component="span"
+                    variants={wordChild}
+                    sx={{ display: "inline-block", color: word.color }}
+                  >
+                    {word.text}
+                  </MotionBox>
+                </Box>
+              ))}
+            </MotionBox>
+          </Box>
+
+          <FadeIn delay={0.75}>
+            <Box sx={{ mt: 2.5, height: 10, width: { xs: 220, md: 340 } }}>
+              <Box
+                component="svg"
+                viewBox="0 0 340 10"
+                width="100%"
+                height="10"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M2 7 C 90 1, 220 1, 338 5"
+                  stroke="#7CB342"
+                  strokeWidth="4"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+              </Box>
+            </Box>
+          </FadeIn>
+
+          <FadeIn delay={0.85}>
+            <Box
+              sx={{
+                display: "flex",
+                gap: 2.5,
+                alignItems: "flex-start",
+                mt: 4,
+                maxWidth: 560,
+              }}
+            >
+              <Box
+                sx={{
+                  flexShrink: 0,
+                  width: 64,
+                  height: 64,
+                  borderRadius: "50%",
+                  bgcolor: "#2E7D32",
+                  color: "#fff",
+                  display: "grid",
+                  placeItems: "center",
+                  boxShadow: "0 0 0 6px #EBF3EA",
+                }}
+              >
+                <HandCoins size={30} strokeWidth={2} />
+              </Box>
+              <Box
+                sx={{
+                  lineHeight: 1.55,
+                  color: "#0F2A4A",
+                  fontSize: { xs: 16, md: 19 },
+                }}
+              >
+                Get a new electric lawnmower or snowblower for{" "}
+                <Box component="b" sx={{ color: "#2E7D32" }}>
+                  75% off
+                </Box>{" "}
+                with grant money —{" "}
+                <Box
+                  component="span"
                   sx={{
-                    fontFamily: '"Anton", Impact, sans-serif',
-                    color: "#0F2A4A",
-                    fontSize: { xs: 24, md: 34 },
+                    bgcolor: "#8BC34A",
+                    color: "#0B1D33",
+                    px: 1,
+                    borderRadius: 2,
+                    fontWeight: 700,
                   }}
                 >
-                  {stat.value}
-                </Box>
-                <Box sx={{ fontSize: 12.5, color: "#3D4F63", lineHeight: 1.35, mt: 0.5 }}>
-                  {stat.label}
-                </Box>
+                  up to $750
+                </Box>{" "}
+                for Minnesota residents buying electric or battery-powered lawn and
+                snow equipment.
               </Box>
-            ))}
-          </Box>
+            </Box>
+          </FadeIn>
+
+          <FadeIn delay={1}>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mt: 4.5 }}>
+              <PillButton href="#signup" variant="primary">
+                Sign up for updates
+              </PillButton>
+              <PillButton href="#how" variant="outline">
+                How it works
+              </PillButton>
+            </Box>
+          </FadeIn>
+
+          <FadeIn delay={1.15}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                borderTop: "1px solid rgba(15, 42, 74, 0.15)",
+                maxWidth: 600,
+                mt: { xs: 6, md: 8 },
+              }}
+            >
+              {STATS.map((stat, i) => (
+                <Box
+                  key={stat.value}
+                  sx={{
+                    pt: 2,
+                    pr: 1.5,
+                    pl: i === 0 ? 0 : 1.5,
+                    borderLeft:
+                      i === 0 ? "none" : "1px solid rgba(15, 42, 74, 0.15)",
+                  }}
+                >
+                  <Box
+                    sx={{
+                      fontFamily: '"Anton", Impact, sans-serif',
+                      color: "#0F2A4A",
+                      fontSize: { xs: 24, md: 34 },
+                    }}
+                  >
+                    {stat.value}
+                  </Box>
+                  <Box
+                    sx={{
+                      fontSize: 12.5,
+                      color: "#3D4F63",
+                      lineHeight: 1.35,
+                      mt: 0.5,
+                    }}
+                  >
+                    {stat.label}
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          </FadeIn>
         </Box>
 
         <Box
@@ -216,7 +301,10 @@ export default function Hero() {
             height: { xs: 430, sm: 540, md: "min(76vh, 700px)" },
           }}
         >
-          <Box
+          <MotionBox
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.1, ease: EASE, delay: 0.35 }}
             sx={{
               position: "absolute",
               inset: 0,
@@ -235,25 +323,54 @@ export default function Hero() {
                 clipPath: "polygon(0% 0%, 100% 0%, 84% 100%, 0% 100%)",
               }}
             >
+              <AnimatePresence initial={false}>
+                <MotionBox
+                  key={current.src}
+                  component="img"
+                  src={current.src}
+                  alt={current.alt}
+                  initial={{ opacity: 0, scale: 1.14 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.06 }}
+                  transition={{ duration: 1.1, ease: EASE }}
+                  sx={{
+                    position: "absolute",
+                    inset: 0,
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                  }}
+                />
+              </AnimatePresence>
               <Box
-                component="img"
-                src="/images/winter-street.jpg"
-                alt="Winter street scene in Minnesota"
                 sx={{
                   position: "absolute",
                   inset: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
+                  background:
+                    "linear-gradient(transparent 55%, rgba(11, 29, 51, 0.75))",
+                  pointerEvents: "none",
                 }}
               />
               <Box
                 sx={{
                   position: "absolute",
-                  inset: 0,
-                  background: "linear-gradient(transparent 55%, rgba(11, 29, 51, 0.75))",
+                  left: 16,
+                  bottom: 18,
+                  zIndex: 2,
+                  color: "#fff",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  letterSpacing: "0.04em",
+                  display: "flex",
+                  gap: 1.25,
+                  alignItems: "baseline",
                 }}
-              />
+              >
+                <Box component="span" sx={{ opacity: 0.7, fontVariantNumeric: "tabular-nums" }}>
+                  {indexLabel}
+                </Box>
+                <Box component="span">{current.label}</Box>
+              </Box>
             </Box>
 
             <Box
@@ -318,7 +435,7 @@ export default function Hero() {
                 mixBlendMode: "soft-light",
                 transform: "translateZ(100px)",
                 background:
-                  "radial-gradient(380px at 3% 56%, rgba(255,255,255,0.28), transparent 62%)",
+                  "radial-gradient(380px at 50% 40%, rgba(255,255,255,0.28), transparent 62%)",
               }}
             />
 
@@ -385,7 +502,7 @@ export default function Hero() {
                 <Zap size={24} fill="#8BC34A" strokeWidth={2} />
               </Box>
             </Box>
-          </Box>
+          </MotionBox>
         </Box>
       </Box>
     </Box>

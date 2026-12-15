@@ -13,6 +13,7 @@ import {
   Mail,
 } from "lucide-react";
 import PillButton from "@/components/site/PillButton";
+import FadeUp from "@/components/site/FadeUp";
 import { getSelectSlotProps } from "@/lib/select-menu";
 import { LANGUAGES } from "@/lib/site-constants";
 
@@ -105,6 +106,7 @@ export default function Registration() {
           gridTemplateColumns: { xs: "1fr", md: "0.95fr 1.1fr" },
         }}
       >
+        <FadeUp>
         <Box>
           <Box
             sx={{
@@ -204,7 +206,9 @@ export default function Registration() {
             </Box>
           </Box>
         </Box>
+        </FadeUp>
 
+        <FadeUp delay={0.12}>
         <Box
           component="form"
           onSubmit={submit}
@@ -372,6 +376,7 @@ export default function Registration() {
             </>
           )}
         </Box>
+        </FadeUp>
       </Box>
     </Box>
   );

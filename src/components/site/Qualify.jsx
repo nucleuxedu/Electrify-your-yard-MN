@@ -7,6 +7,7 @@ import {
   MapPin,
 } from "lucide-react";
 import PillButton from "@/components/site/PillButton";
+import FadeUp from "@/components/site/FadeUp";
 
 const EJ_MAP_URL =
   "https://www.pca.state.mn.us/air/minnesota-environmental-justice-areas";
@@ -58,6 +59,7 @@ export default function Qualify() {
             mb: { xs: 5, md: 8 },
           }}
         >
+          <FadeUp>
           <Box>
             <Box
               sx={{
@@ -96,6 +98,7 @@ export default function Qualify() {
             No income documents are needed. If your home sits in an Environmental Justice Area,
             you can sign up.
           </Box>
+          </FadeUp>
         </Box>
 
         <Box

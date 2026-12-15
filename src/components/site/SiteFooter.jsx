@@ -12,11 +12,26 @@ const EXPLORE = [
   { href: "#signup", label: "Sign up" },
 ];
 
+function scrollTop() {
+  if (typeof window === "undefined") return;
+  const lenis = window.lenis || window.__lenis;
+  if (lenis?.scrollTo) {
+    lenis.scrollTo(0, { offset: 0 });
+    return;
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 export default function SiteFooter() {
   return (
     <Box
       component="footer"
-      sx={{ bgcolor: "#0B1D33", color: "#fff", overflow: "hidden", pt: { xs: 9, md: 12 } }}
+      sx={{
+        bgcolor: "#0B1D33",
+        color: "#fff",
+        overflow: "hidden",
+        pt: { xs: 9, md: 12 },
+      }}
     >
       <Box
         sx={{
@@ -29,7 +44,7 @@ export default function SiteFooter() {
         }}
       >
         <Box>
-          <VoltLogo dark />
+          <VoltLogo size={40} dark />
           <Box
             sx={{
               mt: 3,
@@ -45,6 +60,7 @@ export default function SiteFooter() {
             Asian Media Access.
           </Box>
         </Box>
+
         <Box>
           <Box
             sx={{
@@ -57,7 +73,7 @@ export default function SiteFooter() {
           >
             EXPLORE
           </Box>
-          <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1 }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1.2 }}>
             {EXPLORE.map((link) => (
               <Box
                 key={link.href}
@@ -75,6 +91,7 @@ export default function SiteFooter() {
             ))}
           </Box>
         </Box>
+
         <Box>
           <Box
             sx={{
@@ -95,7 +112,7 @@ export default function SiteFooter() {
             June 30, 2027 — funds end
           </Box>
           <ButtonBase
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onClick={scrollTop}
             sx={{
               mt: 3,
               gap: 1,
@@ -119,6 +136,7 @@ export default function SiteFooter() {
         </Box>
       </Box>
 
+      {/* Giant outlined wordmark — sinks under the copyright bar */}
       <Box
         aria-hidden
         sx={{
@@ -138,6 +156,7 @@ export default function SiteFooter() {
 
       <Box
         sx={{
+          position: "relative",
           borderTop: "1px solid rgba(255,255,255,0.12)",
           pt: 3,
           pb: 3,

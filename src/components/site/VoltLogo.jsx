@@ -37,13 +37,13 @@ export default function VoltLogo({ size = 40, dark = false }) {
         <Box
           sx={{
             fontFamily: '"Anton", Impact, sans-serif',
-            fontSize: size >= 40 ? 22 : 18,
+            fontSize: size >= 40 ? 24 : 18,
             letterSpacing: "0.02em",
             color: dark ? "#fff" : "#0F2A4A",
           }}
         >
           VOLT
-          <Box component="span" sx={{ color: dark ? "#8BC34A" : "#8BC34A" }}>
+          <Box component="span" sx={{ color: "#8BC34A" }}>
             YARD
           </Box>
         </Box>
@@ -53,7 +53,7 @@ export default function VoltLogo({ size = 40, dark = false }) {
             fontWeight: 700,
             letterSpacing: "0.2em",
             color: dark ? "rgba(255,255,255,0.75)" : "#3D4F63",
-            mt: 0.4,
+            mt: "3.2px",
           }}
         >
           MN ELECTRIC LANDSCAPING GRANT

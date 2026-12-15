@@ -1,6 +1,10 @@
 import { Box } from "@mui/material";
 import { Download } from "lucide-react";
+import { motion } from "motion/react";
 import SectionLabel from "@/components/site/SectionLabel";
+import FadeUp, { EASE } from "@/components/site/FadeUp";
+
+const MotionBox = motion.create(Box);
 
 const TIMELINE = [
   {
@@ -43,96 +47,102 @@ export default function Grant() {
           }}
         >
           <Box>
-            <SectionLabel>Announcing</SectionLabel>
-            <Box
-              component="h2"
-              sx={{
-                m: "24px 0 0",
-                fontFamily: '"Anton", Impact, sans-serif',
-                textTransform: "uppercase",
-                lineHeight: 0.92,
-                letterSpacing: "0.005em",
-                fontWeight: 400,
-                color: "#0F2A4A",
-                fontSize: {
-                  xs: "2.8rem",
-                  sm: "3.8rem",
-                  md: "5rem",
-                  lg: "5.6rem",
-                },
-              }}
-            >
-              <Box component="span" sx={{ display: "block" }}>
-                Minnesota&apos;s
+            <FadeUp>
+              <SectionLabel>Announcing</SectionLabel>
+              <Box
+                component="h2"
+                sx={{
+                  m: "24px 0 0",
+                  fontFamily: '"Anton", Impact, sans-serif',
+                  textTransform: "uppercase",
+                  lineHeight: 0.92,
+                  letterSpacing: "0.005em",
+                  fontWeight: 400,
+                  color: "#0F2A4A",
+                  fontSize: {
+                    xs: "2.8rem",
+                    sm: "3.8rem",
+                    md: "5rem",
+                    lg: "5.6rem",
+                  },
+                }}
+              >
+                <Box component="span" sx={{ display: "block" }}>
+                  Minnesota&apos;s
+                </Box>
+                <Box component="span" sx={{ display: "block", color: "#2E7D32" }}>
+                  Electric Landscaping
+                </Box>
+                <Box component="span" sx={{ display: "block" }}>
+                  Grant Program
+                </Box>
               </Box>
-              <Box component="span" sx={{ display: "block", color: "#2E7D32" }}>
-                Electric Landscaping
-              </Box>
-              <Box component="span" sx={{ display: "block" }}>
-                Grant Program
-              </Box>
-            </Box>
+            </FadeUp>
 
-            <Box
-              sx={{
-                mt: 5,
-                lineHeight: 1.7,
-                color: "#3D4F63",
-                maxWidth: 640,
-                fontSize: { xs: 16, md: 18 },
-                "& p": { m: "0 0 20px" },
-              }}
-            >
-              <p>
-                Back in July 2025, $1 million from the legislative environmental fund was
-                allocated to establish a pilot program providing financial assistance to
-                eligible applicants for the purchase of landscaping and snow removal equipment
-                powered exclusively by electricity.
-              </p>
-              <p>
-                It is part of Minnesota&apos;s ongoing efforts to reduce air pollution and
-                enhance environmental quality — particularly in communities disproportionately
-                affected by environmental hazards.
-              </p>
-            </Box>
+            <FadeUp delay={0.15}>
+              <Box
+                sx={{
+                  mt: 5,
+                  lineHeight: 1.7,
+                  color: "#3D4F63",
+                  maxWidth: 640,
+                  fontSize: { xs: 16, md: 18 },
+                  "& p": { m: "0 0 20px" },
+                }}
+              >
+                <p>
+                  Back in July 2025, $1 million from the legislative environmental fund was
+                  allocated to establish a pilot program providing financial assistance to
+                  eligible applicants for the purchase of landscaping and snow removal equipment
+                  powered exclusively by electricity.
+                </p>
+                <p>
+                  It is part of Minnesota&apos;s ongoing efforts to reduce air pollution and
+                  enhance environmental quality — particularly in communities disproportionately
+                  affected by environmental hazards.
+                </p>
+              </Box>
+            </FadeUp>
 
             <Box sx={{ mt: 5, borderTop: "1px solid rgba(15, 42, 74, 0.14)" }}>
-              {TIMELINE.map((row) => (
-                <Box
-                  key={row.when}
-                  sx={{
-                    display: "grid",
-                    py: 2.5,
-                    borderBottom: "1px solid rgba(15, 42, 74, 0.14)",
-                    transition:
-                      "padding-left 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s",
-                    gridTemplateColumns: { xs: "1fr", sm: "180px 1fr" },
-                    gap: { xs: 0.5, sm: 3 },
-                    "&:hover": {
-                      pl: 2,
-                      bgcolor: "#EBF3EA",
-                    },
-                  }}
-                >
+              {TIMELINE.map((row, i) => (
+                <FadeUp key={row.when} delay={i * 0.1}>
                   <Box
                     sx={{
-                      fontFamily: '"Anton", Impact, sans-serif',
-                      fontSize: 24,
-                      color: "#2E7D32",
-                      textTransform: "uppercase",
+                      display: "grid",
+                      py: 2.5,
+                      borderBottom: "1px solid rgba(15, 42, 74, 0.14)",
+                      transition:
+                        "padding-left 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s",
+                      gridTemplateColumns: { xs: "1fr", sm: "180px 1fr" },
+                      gap: { xs: 0.5, sm: 3 },
+                      "&:hover": {
+                        pl: 2,
+                        bgcolor: "#EBF3EA",
+                      },
                     }}
                   >
-                    {row.when}
+                    <Box
+                      sx={{
+                        fontFamily: '"Anton", Impact, sans-serif',
+                        fontSize: 24,
+                        color: "#2E7D32",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      {row.when}
+                    </Box>
+                    <Box sx={{ fontSize: 16, color: "#0F2A4A", alignSelf: "center" }}>
+                      {row.text}
+                    </Box>
                   </Box>
-                  <Box sx={{ fontSize: 16, color: "#0F2A4A", alignSelf: "center" }}>
-                    {row.text}
-                  </Box>
-                </Box>
+                </FadeUp>
               ))}
             </Box>
           </Box>
 
           <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <FadeUp delay={0.1}>
             <Box
               sx={{
                 bgcolor: "#1B5E20",
@@ -152,8 +162,14 @@ export default function Grant() {
               >
                 LEGISLATIVE ENVIRONMENTAL FUND
               </Box>
-              <Box
+              <MotionBox
+                component="span"
+                initial={{ opacity: 0, y: 24, scale: 0.92 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 1, ease: EASE, delay: 0.15 }}
                 sx={{
+                  display: "block",
                   fontFamily: '"Anton", Impact, sans-serif',
                   lineHeight: 1,
                   mt: 1.5,
@@ -161,7 +177,7 @@ export default function Grant() {
                 }}
               >
                 $1,000,000
-              </Box>
+              </MotionBox>
               <Box sx={{ mt: 1.5, color: "rgba(255,255,255,0.85)", fontSize: 15 }}>
                 for residents of Environmental Justice areas across Minnesota.
               </Box>
@@ -178,7 +194,9 @@ export default function Grant() {
                 }}
               />
             </Box>
+            </FadeUp>
 
+            <FadeUp delay={0.2}>
             <Box
               component="a"
               href="/images/flyer.png"
@@ -245,6 +263,7 @@ export default function Grant() {
                 </Box>
               </Box>
             </Box>
+            </FadeUp>
           </Box>
         </Box>
       </Box>

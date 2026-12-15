@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Box, IconButton } from "@mui/material";
 import { ArrowLeft, ArrowRight, Ban } from "lucide-react";
+import FadeUp from "@/components/site/FadeUp";
 
 const PRODUCTS = [
   {
@@ -170,6 +171,7 @@ export default function Equipment() {
       }}
     >
       <Box sx={{ maxWidth: 1360, mx: "auto", px: { xs: 2.5, sm: 4, md: 6 } }}>
+        <FadeUp>
         <Box
           sx={{
             display: "flex",
@@ -227,6 +229,7 @@ export default function Equipment() {
             </IconButton>
           </Box>
         </Box>
+        </FadeUp>
       </Box>
 
       <Box

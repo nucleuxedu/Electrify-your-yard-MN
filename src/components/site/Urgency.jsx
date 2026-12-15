@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import PillButton from "@/components/site/PillButton";
+import FadeUp from "@/components/site/FadeUp";
 
 const DEADLINE = new Date("2027-06-30T23:59:59");
 
@@ -97,6 +98,7 @@ export default function Urgency() {
           gridTemplateColumns: { xs: "1fr", md: "1fr 1.3fr" },
         }}
       >
+        <FadeUp>
         <Box>
           <Box
             sx={{
@@ -172,6 +174,8 @@ export default function Urgency() {
             </PillButton>
           </Box>
         </Box>
+        </FadeUp>
+        <FadeUp delay={0.15}>
         <Box
           sx={{
             display: "grid",
@@ -185,6 +189,7 @@ export default function Urgency() {
           <CountCell value={minutes} label="minutes" />
           <CountCell value={seconds} label="seconds" />
         </Box>
+        </FadeUp>
       </Box>
     </Box>
   );

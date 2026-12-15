@@ -6,6 +6,7 @@ import {
   GraduationCap,
   IdCard,
 } from "lucide-react";
+import FadeUp from "@/components/site/FadeUp";
 
 const PARTNER_ROWS = [
   {
@@ -117,6 +118,7 @@ export default function Partners() {
             </Box>
           </Box>
 
+          <FadeUp>
           <Box>
             <Box
               sx={{
@@ -199,6 +201,7 @@ export default function Partners() {
               ))}
             </Box>
           </Box>
+          </FadeUp>
         </Box>
 
         <Box

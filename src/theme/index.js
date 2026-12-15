@@ -112,7 +112,7 @@ const theme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         html: {
-          scrollBehavior: "smooth",
+          scrollBehavior: "auto",
         },
         body: {
           backgroundColor: palette.page,
