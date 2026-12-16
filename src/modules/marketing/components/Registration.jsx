@@ -333,7 +333,7 @@ export default function Registration() {
 
               <Box sx={{ mt: 4 }}>
                 <PillButton type="submit" variant="primary">
-                  Count me in
+                  Register
                 </PillButton>
               </Box>
             </>
