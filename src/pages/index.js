@@ -1,14 +1,14 @@
-import SiteLayout from "@/components/site/SiteLayout";
-import Hero from "@/components/site/Hero";
-import Marquee from "@/components/site/Marquee";
-import Grant from "@/components/site/Grant";
-import Qualify from "@/components/site/Qualify";
-import Urgency from "@/components/site/Urgency";
-import HowItWorks from "@/components/site/HowItWorks";
-import Benefits from "@/components/site/Benefits";
-import Equipment from "@/components/site/Equipment";
-import Partners from "@/components/site/Partners";
-import Registration from "@/components/site/Registration";
+import SiteLayout from "@/modules/marketing/components/SiteLayout";
+import Hero from "@/modules/marketing/components/Hero";
+import Marquee from "@/modules/marketing/components/Marquee";
+import Grant from "@/modules/marketing/components/Grant";
+import Qualify from "@/modules/marketing/components/Qualify";
+import Urgency from "@/modules/marketing/components/Urgency";
+import HowItWorks from "@/modules/marketing/components/HowItWorks";
+import Benefits from "@/modules/marketing/components/Benefits";
+import Equipment from "@/modules/marketing/components/Equipment";
+import Partners from "@/modules/marketing/components/Partners";
+import Registration from "@/modules/marketing/components/Registration";
 
 export default function HomePage() {
   return (

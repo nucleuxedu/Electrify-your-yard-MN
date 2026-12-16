@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
-import { usePortal } from "@/components/portal/PortalContext";
+import { usePortal } from "@/modules/portal/context/PortalContext";
 
 export default function PortalIndex() {
   const router = useRouter();
@@ -8,7 +8,7 @@ export default function PortalIndex() {
 
   useEffect(() => {
     if (!ready) return;
-    router.replace(token ? "/portal/sale" : "/portal/login");
+    router.replace(token ? "/portal/sale" : "/portal/signin");
   }, [ready, token, router]);
 
   return null;
