@@ -7,6 +7,12 @@ body {
   margin: 0;
   overflow-x: hidden;
   background: #f6f9f1;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 * {

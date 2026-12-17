@@ -13,6 +13,8 @@ import {
 import { registerRetailer } from "@/modules/portal/api/register";
 import { SUPPORT_PHONE } from "@/modules/portal/constants";
 import { usePortal } from "@/modules/portal/context/PortalContext";
+import PasswordField from "@/shared/components/PasswordField";
+import { useSnackbar } from "@/shared/components/SnackbarAlert";
 
 const EMPTY = {
   name: "",
@@ -60,9 +62,9 @@ function trimForm(form) {
 
 export default function RegisterForm() {
   const { login } = usePortal();
+  const { showSnackbar } = useSnackbar();
   const [form, setForm] = useState(EMPTY);
   const [fields, setFields] = useState({});
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState("");
 
@@ -83,12 +85,12 @@ export default function RegisterForm() {
 
   async function submit(event) {
     event.preventDefault();
-    setError("");
     setFields({});
     setDone("");
 
     if (form.password !== form.confirm_password) {
       setFields({ confirm_password: "Passwords do not match." });
+      showSnackbar("Passwords do not match.");
       return;
     }
 
@@ -109,9 +111,9 @@ export default function RegisterForm() {
       const nextFields = err.fields || {};
       setFields(nextFields);
       if (err.status === 400 && !nextFields.detail) {
-        setError("Please check the highlighted fields.");
+        showSnackbar("Please check the highlighted fields.");
       } else {
-        setError(err.message);
+        showSnackbar(err.message);
       }
     } finally {
       setBusy(false);
@@ -231,23 +233,19 @@ export default function RegisterForm() {
           />
         </Box>
         <Box sx={twoCol}>
-          <TextField
+          <PasswordField
             label="Password"
-            type="password"
             autoComplete="new-password"
             required
             {...fieldProps("password")}
           />
-          <TextField
+          <PasswordField
             label="Confirm password"
-            type="password"
             autoComplete="new-password"
             required
             {...fieldProps("confirm_password")}
           />
         </Box>
-
-        {error && <Alert severity="error">{error}</Alert>}
 
         <Button type="submit" variant="contained" size="large" disabled={busy}>
           {busy ? "Registering…" : "Register store"}

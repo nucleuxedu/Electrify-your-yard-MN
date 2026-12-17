@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  Alert,
   Button,
   Card,
   CardContent,
@@ -8,20 +7,20 @@ import {
   Typography,
 } from "@mui/material";
 import { api } from "@/shared/api/client";
+import { useSnackbar } from "@/shared/components/SnackbarAlert";
 import { SUPPORT_PHONE } from "@/modules/portal/constants";
 import { DEMO_COUPON, isDemoToken } from "@/modules/portal/demo";
 import { usePortal } from "@/modules/portal/context/PortalContext";
 
 export default function CodeStep() {
   const { token, setCoupon } = usePortal();
+  const { showSnackbar } = useSnackbar();
   const [code, setCode] = useState("");
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
-    setError("");
     try {
       if (isDemoToken(token)) {
         setCoupon({
@@ -38,7 +37,7 @@ export default function CodeStep() {
         })
       );
     } catch (err) {
-      setError(err.message);
+      showSnackbar(err.message);
     } finally {
       setBusy(false);
     }
@@ -96,7 +95,6 @@ export default function CodeStep() {
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           required
         />
-        {error && <Alert severity="error">{error}</Alert>}
         <Button
           type="submit"
           variant="contained"

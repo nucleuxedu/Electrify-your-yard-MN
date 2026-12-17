@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  Alert,
   Box,
   Button,
   Card,
@@ -10,19 +9,19 @@ import {
 } from "@mui/material";
 import { api } from "@/shared/api/client";
 import { money } from "@/shared/lib/format";
+import { useSnackbar } from "@/shared/components/SnackbarAlert";
 import { isDemoToken } from "@/modules/portal/demo";
 import { usePortal } from "@/modules/portal/context/PortalContext";
 
 export default function InvoiceStep() {
   const { token, sale, setSale, resetSale } = usePortal();
+  const { showSnackbar } = useSnackbar();
   const [file, setFile] = useState(null);
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
-    setError("");
     const form = new FormData();
     form.append("invoice", file);
     try {
@@ -39,7 +38,7 @@ export default function InvoiceStep() {
       );
     } catch (err) {
       const fileError = err.fields && err.fields.invoice;
-      setError(fileError ? [].concat(fileError).join(" ") : err.message);
+      showSnackbar(fileError ? [].concat(fileError).join(" ") : err.message);
     } finally {
       setBusy(false);
     }
@@ -153,8 +152,6 @@ export default function InvoiceStep() {
             sx={{ width: "100%" }}
           />
         </Box>
-
-        {error && <Alert severity="error">{error}</Alert>}
 
         <Stack direction="row" spacing={1.5} useFlexGap sx={{
           flexWrap: "wrap"

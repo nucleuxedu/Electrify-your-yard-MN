@@ -16,13 +16,14 @@ import { newItem } from "@/modules/portal/constants";
 import { isDemoToken } from "@/modules/portal/demo";
 import { usePortal } from "@/modules/portal/context/PortalContext";
 import ItemEditor from "@/modules/portal/components/ItemEditor";
+import { useSnackbar } from "@/shared/components/SnackbarAlert";
 
 export default function SaleStep() {
   const { token, coupon, brands, models, setSale, resetSale } = usePortal();
+  const { showSnackbar } = useSnackbar();
   const [idMatch, setIdMatch] = useState(false);
   const [items, setItems] = useState([newItem()]);
   const [salesTax, setSalesTax] = useState("");
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const noItemsLeft = coupon.items_remaining < 1;
@@ -56,7 +57,6 @@ export default function SaleStep() {
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
-    setError("");
     try {
       if (isDemoToken(token)) {
         const subtotal = items.reduce(
@@ -91,7 +91,7 @@ export default function SaleStep() {
       setSale(sale);
     } catch (err) {
       const itemErrors = err.fields && err.fields.items;
-      setError(
+      showSnackbar(
         itemErrors
           ? "Check each item: choose a brand and model, and enter a price."
           : err.message
@@ -229,8 +229,6 @@ export default function SaleStep() {
             />
           </>
         )}
-
-        {error && <Alert severity="error">{error}</Alert>}
 
         <Stack direction="row" spacing={1.5} useFlexGap sx={{
           flexWrap: "wrap"

@@ -471,7 +471,7 @@ export default function Hero() {
                     textLength="462"
                     lengthAdjust="spacing"
                   >
-                    75% OFF • UP TO $750 • GO ELECTRIC •{" "}
+                    75% OFF • GO ELECTRIC •{" "}
                   </textPath>
                 </text>
               </Box>

@@ -502,7 +502,7 @@ export default function Qualify() {
                   lineHeight: 1.55,
                 }}
               >
-                Estimate before sales tax, using the flyer&apos;s &quot;up to $750&quot; amount.
+                Estimate before sales tax, using the flyer&apos;s amount.
                 Up to two pieces of electric lawn or snow equipment per address; the battery
                 and charger must be part of the same purchase.
               </Box>

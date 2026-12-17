@@ -10,6 +10,8 @@ import {
   Typography,
 } from "@mui/material";
 import { api } from "@/shared/api/client";
+import PasswordField from "@/shared/components/PasswordField";
+import { useSnackbar } from "@/shared/components/SnackbarAlert";
 import { SUPPORT_PHONE } from "@/modules/portal/constants";
 import {
   DEMO_PASSWORD,
@@ -21,15 +23,14 @@ import { usePortal } from "@/modules/portal/context/PortalContext";
 
 export default function LoginForm() {
   const { login } = usePortal();
+  const { showSnackbar } = useSnackbar();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
-    setError("");
     try {
       if (isDemoLogin(username.trim(), password)) {
         login(DEMO_TOKEN);
@@ -41,7 +42,7 @@ export default function LoginForm() {
       });
       login(reply.token);
     } catch (err) {
-      setError(
+      showSnackbar(
         err.status === 400
           ? "The username or password is not right."
           : err.message
@@ -88,16 +89,14 @@ export default function LoginForm() {
           onChange={(e) => setUsername(e.target.value)}
           required
         />
-        <TextField
+        <PasswordField
           label="Password"
           id="password"
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-        {error && <Alert severity="error">{error}</Alert>}
         <Button type="submit" variant="contained" size="large" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
         </Button>

@@ -1,5 +1,6 @@
 import { ThemeProvider, CssBaseline } from "@mui/material";
 import { PortalProvider } from "@/modules/portal/context/PortalContext";
+import { SnackbarProvider } from "@/shared/components/SnackbarAlert";
 import theme from "@/shared/theme";
 import "@fontsource/anton";
 import "@fontsource/kaushan-script";
@@ -13,9 +14,11 @@ export default function App({ Component, pageProps }) {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <PortalProvider>
-        <Component {...pageProps} />
-      </PortalProvider>
+      <SnackbarProvider>
+        <PortalProvider>
+          <Component {...pageProps} />
+        </PortalProvider>
+      </SnackbarProvider>
     </ThemeProvider>
   );
 }
