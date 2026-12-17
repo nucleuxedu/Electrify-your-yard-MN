@@ -202,8 +202,8 @@ export default function SiteHeader() {
           ))}
         </List>
         <Box sx={{ px: 2.5, pb: 3, pt: 1 }}>
-          <PillButton href="#signup" variant="primary" onClick={closeDrawer} sx={{ width: "100%" }}>
-            Sign up
+          <PillButton href="/portal/signin" variant="primary" onClick={closeDrawer} sx={{ width: "100%" }}>
+            Sign in
           </PillButton>
         </Box>
       </Drawer>

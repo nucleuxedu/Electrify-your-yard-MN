@@ -113,11 +113,20 @@ const theme = createTheme({
       styleOverrides: {
         html: {
           scrollBehavior: "auto",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+        },
+        "html::-webkit-scrollbar, body::-webkit-scrollbar": {
+          display: "none",
+          width: 0,
+          height: 0,
         },
         body: {
           backgroundColor: palette.page,
           color: palette.navy,
           overflowX: "hidden",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
         },
         "::selection": {
           backgroundColor: palette.lime,
