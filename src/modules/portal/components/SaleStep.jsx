@@ -19,7 +19,15 @@ import ItemEditor from "@/modules/portal/components/ItemEditor";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
 
 export default function SaleStep() {
-  const { token, coupon, brands, models, setSale, resetSale } = usePortal();
+  const {
+    token,
+    coupon,
+    brands,
+    brandsLoading,
+    models,
+    setSale,
+    resetSale,
+  } = usePortal();
   const { showSnackbar } = useSnackbar();
   const [idMatch, setIdMatch] = useState(false);
   const [items, setItems] = useState([newItem()]);
@@ -29,29 +37,29 @@ export default function SaleStep() {
   const noItemsLeft = coupon.items_remaining < 1;
 
   function toPayload(item) {
-    const line = { price: item.price, serial_number: item.serial_number };
-    if (item.brand !== "other" && item.model && item.model !== "other") {
-      line.equipment_model = Number(item.model);
-    } else {
-      const listed = brands.find((b) => String(b.id) === item.brand);
-      line.other_brand =
-        item.brand === "other" ? item.other_brand : listed ? listed.name : "";
-      line.other_model = item.other_model;
-      line.category = item.category;
-    }
-    return line;
+    return {
+      price: item.price,
+      serial_number: item.serial_number,
+      equipment_model: Number(item.model),
+    };
+    // Other brand/model path kept for reference while those options are disabled.
+    // if (item.brand !== "other" && item.model && item.model !== "other") {
+    //   line.equipment_model = Number(item.model);
+    // } else {
+    //   const listed = brands.find((b) => String(b.id) === item.brand);
+    //   line.other_brand =
+    //     item.brand === "other" ? item.other_brand : listed ? listed.name : "";
+    //   line.other_model = item.other_model;
+    //   line.category = item.category;
+    // }
   }
 
   function describeItem(item) {
-    if (item.brand !== "other" && item.model && item.model !== "other") {
-      const model = models.find((m) => String(m.id) === String(item.model));
-      return model
-        ? model.model_number
-          ? `${model.model_number}: ${model.name}`
-          : model.name
-        : "Equipment";
-    }
-    return item.other_model || "Other equipment";
+    const model = models.find((m) => String(m.id) === String(item.model));
+    if (!model) return "Equipment";
+    return model.model_number
+      ? `${model.model_number}: ${model.name}`
+      : model.name;
   }
 
   async function submit(event) {
@@ -198,7 +206,7 @@ export default function SaleStep() {
                 item={item}
                 index={index}
                 brands={brands}
-                models={models}
+                brandsLoading={brandsLoading}
                 canRemove={items.length > 1}
                 onChange={(next) =>
                   setItems(items.map((i) => (i.key === item.key ? next : i)))

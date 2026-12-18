@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Divider,
   Stack,
   Table,
@@ -103,7 +104,17 @@ export default function HistoryList() {
 
   if (error) return <Alert severity="error">{error}</Alert>;
   if (!sales) {
-    return <Typography sx={{ color: "text.muted" }}>Loading…</Typography>;
+    return (
+      <Stack sx={{display: "flex", alignItems: "center", justifyContent: "center", height: "100vh" }}>
+        <CircularProgress
+          size={24}
+          sx={{
+            color: "text.primary",
+          }}
+        />
+        
+      </Stack>
+    )
   }
   if (sales.length === 0) {
     return (

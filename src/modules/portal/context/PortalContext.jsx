@@ -1,7 +1,20 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useRouter } from "next/router";
 import { api } from "@/shared/api/client";
 import { readToken, saveToken } from "@/modules/portal/api/session";
+import {
+  clearEquipmentCache,
+  fetchBrands,
+  fetchModelsForBrand,
+} from "@/modules/portal/api/equipment";
 import {
   DEMO_BRANDS,
   DEMO_ME,
@@ -20,20 +33,32 @@ export function PortalProvider({ children }) {
   const [coupon, setCoupon] = useState(null);
   const [sale, setSale] = useState(null);
   const [brands, setBrands] = useState([]);
-  const [models, setModels] = useState([]);
+  const [brandsLoading, setBrandsLoading] = useState(false);
+  const [modelsByBrand, setModelsByBrand] = useState({});
+  const modelsByBrandRef = useRef({});
+  const modelsInFlight = useRef({});
 
   useEffect(() => {
     setToken(readToken());
     setReady(true);
   }, []);
 
+  useEffect(() => {
+    modelsByBrandRef.current = modelsByBrand;
+  }, [modelsByBrand]);
+
   const signOut = useCallback(() => {
     saveToken("");
+    clearEquipmentCache();
     setToken("");
     setMe(null);
     setCoupon(null);
     setSale(null);
     setProblem("");
+    setBrands([]);
+    setModelsByBrand({});
+    modelsByBrandRef.current = {};
+    modelsInFlight.current = {};
     router.replace("/portal/signin");
   }, [router]);
 
@@ -51,15 +76,46 @@ export function PortalProvider({ children }) {
     setSale(null);
   }, []);
 
+  const loadModelsForBrand = useCallback(async (brandId) => {
+    const id = String(brandId || "");
+    if (!id) return [];
+
+    if (Array.isArray(modelsByBrandRef.current[id])) {
+      return modelsByBrandRef.current[id];
+    }
+    if (modelsInFlight.current[id]) return modelsInFlight.current[id];
+
+    const request = (async () => {
+      const models = isDemoToken(token)
+        ? DEMO_MODELS.filter((model) => String(model.brand_id) === id)
+        : await fetchModelsForBrand(id);
+
+      setModelsByBrand((prev) => {
+        const next = { ...prev, [id]: models };
+        modelsByBrandRef.current = next;
+        return next;
+      });
+      return models;
+    })();
+
+    modelsInFlight.current[id] = request;
+    try {
+      return await request;
+    } finally {
+      delete modelsInFlight.current[id];
+    }
+  }, [token]);
+
   useEffect(() => {
     if (!token) return;
     let live = true;
     setProblem("");
+    setBrandsLoading(true);
 
     if (isDemoToken(token)) {
       setMe(DEMO_ME);
       setBrands(DEMO_BRANDS);
-      setModels(DEMO_MODELS);
+      setBrandsLoading(false);
       return () => {
         live = false;
       };
@@ -80,18 +136,27 @@ export function PortalProvider({ children }) {
         if (err.status === 401) signOut();
         else setProblem(err.message);
       });
-    Promise.all([api("public/brands/"), api("public/models/")])
-      .then(([b, m]) => {
-        if (live) {
-          setBrands(b);
-          setModels(m);
-        }
+
+    fetchBrands()
+      .then((data) => {
+        if (live) setBrands(Array.isArray(data) ? data : []);
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (live) setProblem(err.message || "Could not load brands.");
+      })
+      .finally(() => {
+        if (live) setBrandsLoading(false);
+      });
+
     return () => {
       live = false;
     };
   }, [token, signOut]);
+
+  const models = useMemo(
+    () => Object.values(modelsByBrand).flat(),
+    [modelsByBrand]
+  );
 
   const value = useMemo(
     () => ({
@@ -104,7 +169,10 @@ export function PortalProvider({ children }) {
       sale,
       setSale,
       brands,
+      brandsLoading,
       models,
+      modelsByBrand,
+      loadModelsForBrand,
       login,
       signOut,
       resetSale,
@@ -117,7 +185,10 @@ export function PortalProvider({ children }) {
       coupon,
       sale,
       brands,
+      brandsLoading,
       models,
+      modelsByBrand,
+      loadModelsForBrand,
       login,
       signOut,
       resetSale,
