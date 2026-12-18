@@ -12,21 +12,17 @@ export function isDemoLogin(username, password) {
 
 export const DEMO_ME = {
   username: DEMO_USERNAME,
-  email: "demo@demohardware.example",
-  first_name: "Alex",
-  last_name: "Reed",
-  phone: "6515550100",
+  is_staff: false,
   retailer: {
     id: 1,
     name: "Demo Hardware Store",
     address_line1: "100 Demo Avenue",
-    address_line2: "",
     city: "Saint Paul",
     state: "MN",
     zip_code: "55101",
     phone: "6515550100",
-    hours: "Mon–Sat 8am–6pm",
-    website: "https://example.com/demo-hardware",
+    hours: "Monday-Friday 9 AM to 6 PM",
+    website: "https://example.com",
   },
 };
 

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Alert,
   Button,
   Card,
   CardContent,
@@ -10,13 +9,12 @@ import {
   Typography,
 } from "@mui/material";
 import { api } from "@/shared/api/client";
+import ForgotPasswordDialog from "@/shared/components/ForgotPasswordDialog";
 import PasswordField from "@/shared/components/PasswordField";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
 import { SUPPORT_PHONE } from "@/modules/portal/constants";
 import {
-  DEMO_PASSWORD,
   DEMO_TOKEN,
-  DEMO_USERNAME,
   isDemoLogin,
 } from "@/modules/portal/demo";
 import { usePortal } from "@/modules/portal/context/PortalContext";
@@ -27,6 +25,7 @@ export default function LoginForm() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
@@ -53,6 +52,7 @@ export default function LoginForm() {
   }
 
   return (
+    <>
     <Card>
       <CardContent
         component="form"
@@ -97,6 +97,23 @@ export default function LoginForm() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+        <Typography variant="body2" sx={{ alignSelf: "flex-end", mt: -1 }}>
+          <MuiLink
+            component="button"
+            type="button"
+            underline="hover"
+            onClick={() => setForgotOpen(true)}
+            sx={{
+              border: 0,
+              background: "none",
+              p: 0,
+              cursor: "pointer",
+              font: "inherit",
+            }}
+          >
+            Forgot password?
+          </MuiLink>
+        </Typography>
         <Button type="submit" variant="contained" size="large" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
         </Button>
@@ -111,5 +128,11 @@ export default function LoginForm() {
         </Typography>
       </CardContent>
     </Card>
+    <ForgotPasswordDialog
+      open={forgotOpen}
+      onClose={() => setForgotOpen(false)}
+      audience="retailer account"
+    />
+    </>
   );
 }

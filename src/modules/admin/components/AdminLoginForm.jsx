@@ -9,6 +9,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import ForgotPasswordDialog from "@/shared/components/ForgotPasswordDialog";
 import PasswordField from "@/shared/components/PasswordField";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
 import { ADMIN_SUPPORT_PHONE } from "@/modules/admin/constants";
@@ -26,6 +27,7 @@ export default function AdminLoginForm() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
@@ -43,6 +45,7 @@ export default function AdminLoginForm() {
   }
 
   return (
+    <>
     <Card>
       <CardContent
         component="form"
@@ -83,6 +86,23 @@ export default function AdminLoginForm() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+        <Typography variant="body2" sx={{ alignSelf: "flex-end", mt: -1 }}>
+          <MuiLink
+            component="button"
+            type="button"
+            underline="hover"
+            onClick={() => setForgotOpen(true)}
+            sx={{
+              border: 0,
+              background: "none",
+              p: 0,
+              cursor: "pointer",
+              font: "inherit",
+            }}
+          >
+            Forgot password?
+          </MuiLink>
+        </Typography>
         <Button type="submit" variant="contained" size="large" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
         </Button>
@@ -97,5 +117,11 @@ export default function AdminLoginForm() {
         </Typography>
       </CardContent>
     </Card>
+    <ForgotPasswordDialog
+      open={forgotOpen}
+      onClose={() => setForgotOpen(false)}
+      audience="admin account"
+    />
+    </>
   );
 }

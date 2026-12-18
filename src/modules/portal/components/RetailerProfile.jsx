@@ -20,18 +20,13 @@ const twoCol = {
 
 function emptyForm() {
   return {
-    first_name: "",
-    last_name: "",
-    email: "",
-    phone: "",
     username: "",
     store_name: "",
     address_line1: "",
-    address_line2: "",
     city: "",
     state: "MN",
     zip_code: "",
-    store_phone: "",
+    phone: "",
     hours: "",
     website: "",
   };
@@ -40,18 +35,13 @@ function emptyForm() {
 function formFromMe(me) {
   const retailer = me?.retailer || {};
   return {
-    first_name: me?.first_name || "",
-    last_name: me?.last_name || "",
-    email: me?.email || "",
-    phone: me?.phone || retailer.phone || "",
     username: me?.username || "",
     store_name: retailer.name || "",
     address_line1: retailer.address_line1 || "",
-    address_line2: retailer.address_line2 || "",
     city: retailer.city || "",
     state: retailer.state || "MN",
     zip_code: retailer.zip_code || "",
-    store_phone: retailer.phone || "",
+    phone: retailer.phone || "",
     hours: retailer.hours || "",
     website: retailer.website || "",
   };
@@ -78,20 +68,16 @@ export default function RetailerProfile() {
     try {
       await new Promise((resolve) => setTimeout(resolve, 500));
       updateMe({
-        first_name: form.first_name.trim(),
-        last_name: form.last_name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
         username: form.username.trim(),
+        is_staff: Boolean(me?.is_staff),
         retailer: {
           ...(me?.retailer || {}),
           name: form.store_name.trim(),
           address_line1: form.address_line1.trim(),
-          address_line2: form.address_line2.trim(),
           city: form.city.trim(),
           state: form.state.trim() || "MN",
           zip_code: form.zip_code.trim(),
-          phone: form.store_phone.trim(),
+          phone: form.phone.trim(),
           hours: form.hours.trim(),
           website: form.website.trim(),
         },
@@ -139,40 +125,14 @@ export default function RetailerProfile() {
             <Typography sx={{ fontWeight: 700, color: "text.primary", mb: 1.5 }}>
               Account
             </Typography>
-            <Box sx={twoCol}>
-              <TextField
-                label="First name"
-                name="first_name"
-                value={form.first_name}
-                onChange={onChange}
-              />
-              <TextField
-                label="Last name"
-                name="last_name"
-                value={form.last_name}
-                onChange={onChange}
-              />
-              <TextField
-                label="Username"
-                name="username"
-                value={form.username}
-                onChange={onChange}
-                required
-              />
-              <TextField
-                label="Email"
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={onChange}
-              />
-              <TextField
-                label="Phone"
-                name="phone"
-                value={form.phone}
-                onChange={onChange}
-              />
-            </Box>
+            <TextField
+              label="Username"
+              name="username"
+              value={form.username}
+              onChange={onChange}
+              required
+              fullWidth
+            />
           </Box>
 
           <Box>
@@ -191,12 +151,6 @@ export default function RetailerProfile() {
                 label="Street address"
                 name="address_line1"
                 value={form.address_line1}
-                onChange={onChange}
-              />
-              <TextField
-                label="Apartment or unit"
-                name="address_line2"
-                value={form.address_line2}
                 onChange={onChange}
               />
               <Box
@@ -229,9 +183,9 @@ export default function RetailerProfile() {
               </Box>
               <Box sx={twoCol}>
                 <TextField
-                  label="Store phone"
-                  name="store_phone"
-                  value={form.store_phone}
+                  label="Phone"
+                  name="phone"
+                  value={form.phone}
                   onChange={onChange}
                 />
                 <TextField
