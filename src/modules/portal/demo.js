@@ -90,26 +90,64 @@ export const DEMO_COUPON = {
 export const DEMO_SALES = [
   {
     id: 9001,
-    created_at: new Date().toISOString(),
+    created_at: "2026-12-18T01:45:44.049184-06:00",
+    purchased_at: "2026-12-18T03:51:42.594511-06:00",
     customer_name: "Alex Johnson",
     code: "DEMO-ABCD",
-    items: [{ description: "Greenworks 60V Mower" }],
+    items: [
+      {
+        id: 1,
+        category: "mower",
+        category_label: "Lawn mower",
+        description: "Greenworks 60V Cordless Lawn Mower",
+        serial_number: "GW-DEMO-001",
+        price: "199.99",
+        items_counted: 1,
+      },
+    ],
     grant_share: "150.00",
-    customer_share: "49.99",
+    customer_share: "63.84",
     subtotal: "199.99",
     sales_tax: "13.85",
+    grant_percent_applied: "75.00",
+    has_invoice: true,
+    invoice_url: "/api/retailer/sales/9001/invoice/",
     status: "purchased",
   },
   {
     id: 9002,
-    created_at: new Date().toISOString(),
+    created_at: "2026-12-17T10:12:00.000000-06:00",
+    purchased_at: null,
     customer_name: "Sam Rivera",
     code: "DEMO-EFGH",
-    items: [{ description: "Ego Power+ Mower" }],
+    items: [
+      {
+        id: 2,
+        category: "mower",
+        category_label: "Lawn mower",
+        description: "Ego Power+ Mower",
+        serial_number: "EGO-DEMO-002",
+        price: "299.00",
+        items_counted: 1,
+      },
+    ],
     grant_share: "200.00",
-    customer_share: "99.00",
+    customer_share: "119.68",
     subtotal: "299.00",
     sales_tax: "20.68",
+    grant_percent_applied: "75.00",
+    has_invoice: false,
+    invoice_url: null,
     status: "approved",
   },
 ];
+
+export function getDemoSaleDetail(id) {
+  const sale = DEMO_SALES.find((row) => String(row.id) === String(id));
+  if (!sale) {
+    const error = new Error("Sale not found.");
+    error.status = 404;
+    throw error;
+  }
+  return { ...sale, items: sale.items.map((item) => ({ ...item })) };
+}
