@@ -107,7 +107,7 @@ export default function HistoryList() {
     return (
       <Stack sx={{display: "flex", alignItems: "center", justifyContent: "center", height: "100vh" }}>
         <CircularProgress
-          size={24}
+          size={48}
           sx={{
             color: "text.primary",
           }}

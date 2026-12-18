@@ -1,5 +1,6 @@
 import { ThemeProvider, CssBaseline } from "@mui/material";
 import { PortalProvider } from "@/modules/portal/context/PortalContext";
+import { AdminProvider } from "@/modules/admin/context/AdminContext";
 import { SnackbarProvider } from "@/shared/components/SnackbarAlert";
 import theme from "@/shared/theme";
 import "@fontsource/anton";
@@ -16,7 +17,9 @@ export default function App({ Component, pageProps }) {
       <CssBaseline />
       <SnackbarProvider>
         <PortalProvider>
-          <Component {...pageProps} />
+          <AdminProvider>
+            <Component {...pageProps} />
+          </AdminProvider>
         </PortalProvider>
       </SnackbarProvider>
     </ThemeProvider>

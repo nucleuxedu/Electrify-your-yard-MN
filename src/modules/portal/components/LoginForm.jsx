@@ -77,10 +77,10 @@ export default function LoginForm() {
         }}>
           For stores enrolled in Electrify Your Yard MN.
         </Typography>
-        <Alert severity="info">
+        {/* <Alert severity="info">
           Demo login: <strong>{DEMO_USERNAME}</strong> /{" "}
           <strong>{DEMO_PASSWORD}</strong>
-        </Alert>
+        </Alert> */}
         <TextField
           label="Username"
           id="username"

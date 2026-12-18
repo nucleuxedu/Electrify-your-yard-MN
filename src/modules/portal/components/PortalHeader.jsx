@@ -93,6 +93,13 @@ export default function PortalHeader({ active }) {
             >
               Past sales
             </Button>
+            <Button
+              component={Link}
+              href="/portal/profile"
+              sx={tabSx(active === "profile")}
+            >
+              Profile
+            </Button>
             <Button onClick={signOut} sx={tabSx(false)}>
               Sign out
             </Button>

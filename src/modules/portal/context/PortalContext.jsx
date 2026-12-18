@@ -76,6 +76,10 @@ export function PortalProvider({ children }) {
     setSale(null);
   }, []);
 
+  const updateMe = useCallback((next) => {
+    setMe((prev) => ({ ...(prev || {}), ...next }));
+  }, []);
+
   const loadModelsForBrand = useCallback(async (brandId) => {
     const id = String(brandId || "");
     if (!id) return [];
@@ -176,6 +180,7 @@ export function PortalProvider({ children }) {
       login,
       signOut,
       resetSale,
+      updateMe,
     }),
     [
       token,
@@ -192,6 +197,7 @@ export function PortalProvider({ children }) {
       login,
       signOut,
       resetSale,
+      updateMe,
     ]
   );
 
