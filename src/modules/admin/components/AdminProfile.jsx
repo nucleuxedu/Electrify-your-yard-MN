@@ -4,7 +4,6 @@ import {
   CardContent,
   CircularProgress,
   Stack,
-  TextField,
   Typography,
 } from "@mui/material";
 import { useAdmin } from "@/modules/admin/context/AdminContext";
@@ -14,6 +13,24 @@ const twoCol = {
   gap: 2,
   gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
 };
+
+function display(value) {
+  const text = String(value ?? "").trim();
+  return text || "—";
+}
+
+function Field({ label, value }) {
+  return (
+    <Box>
+      <Typography variant="body2" sx={{ color: "text.muted", mb: 0.25 }}>
+        {label}
+      </Typography>
+      <Typography sx={{ color: "text.primary", fontWeight: 600 }}>
+        {display(value)}
+      </Typography>
+    </Box>
+  );
+}
 
 export default function AdminProfile() {
   const { me } = useAdmin();
@@ -54,26 +71,10 @@ export default function AdminProfile() {
               Account
             </Typography>
             <Box sx={twoCol}>
-              <TextField
-                label="Full name"
-                value={me.full_name || ""}
-                slotProps={{ input: { readOnly: true } }}
-              />
-              <TextField
-                label="Username"
-                value={me.username || ""}
-                slotProps={{ input: { readOnly: true } }}
-              />
-              <TextField
-                label="Work email"
-                value={me.email || ""}
-                slotProps={{ input: { readOnly: true } }}
-              />
-              <TextField
-                label="Role"
-                value={me.role || ""}
-                slotProps={{ input: { readOnly: true } }}
-              />
+              <Field label="Full name" value={me.full_name} />
+              <Field label="Username" value={me.username} />
+              <Field label="Work email" value={me.email} />
+              <Field label="Role" value={me.role} />
             </Box>
           </Box>
         </CardContent>

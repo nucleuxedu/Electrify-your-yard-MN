@@ -1,15 +1,11 @@
-import { useEffect, useState } from "react";
 import {
   Box,
-  Button,
   Card,
   CardContent,
   CircularProgress,
   Stack,
-  TextField,
   Typography,
 } from "@mui/material";
-import { useSnackbar } from "@/shared/components/SnackbarAlert";
 import { usePortal } from "@/modules/portal/context/PortalContext";
 
 const twoCol = {
@@ -18,75 +14,26 @@ const twoCol = {
   gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
 };
 
-function emptyForm() {
-  return {
-    username: "",
-    store_name: "",
-    address_line1: "",
-    city: "",
-    state: "MN",
-    zip_code: "",
-    phone: "",
-    hours: "",
-    website: "",
-  };
+function display(value) {
+  const text = String(value ?? "").trim();
+  return text || "—";
 }
 
-function formFromMe(me) {
-  const retailer = me?.retailer || {};
-  return {
-    username: me?.username || "",
-    store_name: retailer.name || "",
-    address_line1: retailer.address_line1 || "",
-    city: retailer.city || "",
-    state: retailer.state || "MN",
-    zip_code: retailer.zip_code || "",
-    phone: retailer.phone || "",
-    hours: retailer.hours || "",
-    website: retailer.website || "",
-  };
+function Field({ label, value }) {
+  return (
+    <Box>
+      <Typography variant="body2" sx={{ color: "text.muted", mb: 0.25 }}>
+        {label}
+      </Typography>
+      <Typography sx={{ color: "text.primary", fontWeight: 600 }}>
+        {display(value)}
+      </Typography>
+    </Box>
+  );
 }
 
 export default function RetailerProfile() {
-  const { me, updateMe } = usePortal();
-  const { showSnackbar } = useSnackbar();
-  const [form, setForm] = useState(emptyForm);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (me) setForm(formFromMe(me));
-  }, [me]);
-
-  function onChange(event) {
-    const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  }
-
-  async function submit(event) {
-    event.preventDefault();
-    setBusy(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      updateMe({
-        username: form.username.trim(),
-        is_staff: Boolean(me?.is_staff),
-        retailer: {
-          ...(me?.retailer || {}),
-          name: form.store_name.trim(),
-          address_line1: form.address_line1.trim(),
-          city: form.city.trim(),
-          state: form.state.trim() || "MN",
-          zip_code: form.zip_code.trim(),
-          phone: form.phone.trim(),
-          hours: form.hours.trim(),
-          website: form.website.trim(),
-        },
-      });
-      showSnackbar("Profile saved.", "success");
-    } finally {
-      setBusy(false);
-    }
-  }
+  const { me } = usePortal();
 
   if (!me) {
     return (
@@ -95,6 +42,8 @@ export default function RetailerProfile() {
       </Stack>
     );
   }
+
+  const retailer = me.retailer || {};
 
   return (
     <Stack spacing={3}>
@@ -106,14 +55,12 @@ export default function RetailerProfile() {
           Your profile
         </Typography>
         <Typography sx={{ color: "text.muted" }}>
-          Account and store details for {me.retailer?.name || "your retailer login"}.
+          Account and store details for {retailer.name || "your retailer login"}.
         </Typography>
       </Stack>
 
       <Card>
         <CardContent
-          component="form"
-          onSubmit={submit}
           sx={{
             p: { xs: 2.5, sm: 3 },
             display: "flex",
@@ -125,14 +72,10 @@ export default function RetailerProfile() {
             <Typography sx={{ fontWeight: 700, color: "text.primary", mb: 1.5 }}>
               Account
             </Typography>
-            <TextField
-              label="Username"
-              name="username"
-              value={form.username}
-              onChange={onChange}
-              required
-              fullWidth
-            />
+            <Box sx={twoCol}>
+              <Field label="Username" value={me.username} />
+              <Field label="Email" value={me.email} />
+            </Box>
           </Box>
 
           <Box>
@@ -140,19 +83,8 @@ export default function RetailerProfile() {
               Store
             </Typography>
             <Stack spacing={2}>
-              <TextField
-                label="Store name"
-                name="store_name"
-                value={form.store_name}
-                onChange={onChange}
-                required
-              />
-              <TextField
-                label="Street address"
-                name="address_line1"
-                value={form.address_line1}
-                onChange={onChange}
-              />
+              <Field label="Store name" value={retailer.name} />
+              <Field label="Street address" value={retailer.address_line1} />
               <Box
                 sx={{
                   display: "grid",
@@ -160,55 +92,17 @@ export default function RetailerProfile() {
                   gridTemplateColumns: { xs: "1fr", sm: "1.4fr 0.6fr 0.8fr" },
                 }}
               >
-                <TextField
-                  label="City"
-                  name="city"
-                  value={form.city}
-                  onChange={onChange}
-                />
-                <TextField
-                  label="State"
-                  name="state"
-                  value={form.state}
-                  onChange={onChange}
-                  slotProps={{ htmlInput: { maxLength: 2 } }}
-                />
-                <TextField
-                  label="ZIP code"
-                  name="zip_code"
-                  value={form.zip_code}
-                  onChange={onChange}
-                  slotProps={{ htmlInput: { maxLength: 5 } }}
-                />
+                <Field label="City" value={retailer.city} />
+                <Field label="State" value={retailer.state} />
+                <Field label="ZIP code" value={retailer.zip_code} />
               </Box>
               <Box sx={twoCol}>
-                <TextField
-                  label="Phone"
-                  name="phone"
-                  value={form.phone}
-                  onChange={onChange}
-                />
-                <TextField
-                  label="Hours"
-                  name="hours"
-                  value={form.hours}
-                  onChange={onChange}
-                />
+                <Field label="Phone" value={retailer.phone} />
+                <Field label="Hours" value={retailer.hours} />
               </Box>
-              <TextField
-                label="Website"
-                name="website"
-                value={form.website}
-                onChange={onChange}
-              />
+              <Field label="Website" value={retailer.website} />
             </Stack>
           </Box>
-
-          <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap" }}>
-            <Button type="submit" variant="contained" size="large" disabled={busy}>
-              {busy ? "Saving…" : "Save profile"}
-            </Button>
-          </Stack>
         </CardContent>
       </Card>
     </Stack>
