@@ -42,7 +42,7 @@ function RegistrationCard({ row, onReview }) {
         <Typography sx={{ fontWeight: 700, color: "text.primary" }}>
           {fullName(row)}
         </Typography>
-        <StatusChip status={row.status} />
+        <StatusChip status={row.status} label={row.status_label} />
       </Stack>
       <Typography variant="body2">{formatAddress(row)}</Typography>
       <Typography variant="body2">
@@ -50,7 +50,7 @@ function RegistrationCard({ row, onReview }) {
         {row.email ? ` · ${row.email}` : ""}
       </Typography>
       <Typography variant="body2">
-        Submitted {formatDate(row.submitted_at)}
+        Submitted {formatDate(row.created_at || row.submitted_at)}
       </Typography>
       <Button
         variant="contained"
@@ -58,7 +58,7 @@ function RegistrationCard({ row, onReview }) {
         onClick={() => onReview(row)}
         sx={{ alignSelf: "flex-start", mt: 0.5 }}
       >
-        Review documents
+        View details
       </Button>
     </Box>
   );
@@ -150,13 +150,15 @@ export default function RegistrationList({
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.id} hover>
-                  <TableCell>{formatDate(row.submitted_at)}</TableCell>
+                  <TableCell>
+                    {formatDate(row.created_at || row.submitted_at)}
+                  </TableCell>
                   <TableCell>
                     <Typography sx={{ fontWeight: 700, color: "text.primary" }}>
                       {fullName(row)}
                     </Typography>
                     <Typography variant="body2">
-                      {row.home_type === "rent" ? "Renter" : "Homeowner"}
+                      {row.source_label || "Website"}
                     </Typography>
                   </TableCell>
                   <TableCell sx={{ maxWidth: 260 }}>
@@ -169,7 +171,7 @@ export default function RegistrationList({
                     <Typography variant="body2">{row.email || "—"}</Typography>
                   </TableCell>
                   <TableCell>
-                    <StatusChip status={row.status} />
+                    <StatusChip status={row.status} label={row.status_label} />
                   </TableCell>
                   <TableCell align="right">
                     <Button
@@ -177,7 +179,7 @@ export default function RegistrationList({
                       variant="outlined"
                       onClick={() => onReview(row)}
                     >
-                      Review
+                      View
                     </Button>
                   </TableCell>
                 </TableRow>

@@ -221,36 +221,7 @@ export default function Registration() {
               updates!
             </Box>
           </Box>
-          <Box
-            sx={{
-              mt: 5,
-              p: 3,
-              border: "1px solid rgba(255,255,255,0.25)",
-              bgcolor: "rgba(11, 29, 51, 0.25)",
-            }}
-          >
-            <Box
-              sx={{
-                fontSize: 12,
-                letterSpacing: "0.2em",
-                fontWeight: 700,
-                color: "#8BC34A",
-              }}
-            >
-              HAVE THESE READY WHEN YOU APPLY
-            </Box>
-            <Box sx={{ display: "flex", gap: 1.5, alignItems: "center", mt: 2, fontSize: 15.5 }}>
-              <IdCard size={20} color="#8BC34A" />
-              Your ID (no government ID? MCCA can confirm in person)
-            </Box>
-            <Box sx={{ display: "flex", gap: 1.5, alignItems: "center", mt: 2, fontSize: 15.5 }}>
-              <Home size={20} color="#8BC34A" />
-              A proof of address
-            </Box>
-            <Box sx={{ mt: 2.5, fontSize: 14.5, color: "rgba(255,255,255,0.82)" }}>
-              Prefer paper? Pick up a form at a partner church or organization.
-            </Box>
-          </Box>
+        
         </Box>
         </FadeUp>
 

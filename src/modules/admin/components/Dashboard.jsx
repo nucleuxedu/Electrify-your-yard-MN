@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
-import { Stack, Typography } from "@mui/material";
-import { useSnackbar } from "@/shared/components/SnackbarAlert";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, Stack, Typography } from "@mui/material";
 import { PAGE_SIZE } from "@/modules/admin/constants";
 import { useAdmin } from "@/modules/admin/context/AdminContext";
+import {
+  fetchDashboardSummary,
+  fetchHouseholds,
+} from "@/modules/admin/api/households";
 import RegistrationStats from "@/modules/admin/components/RegistrationStats";
 import RegistrationFilters from "@/modules/admin/components/RegistrationFilters";
 import RegistrationList from "@/modules/admin/components/RegistrationList";
 import ReviewDialog from "@/modules/admin/components/ReviewDialog";
-import { formatAddress, fullName } from "@/modules/admin/lib/format";
 
 const EMPTY_FILTERS = {
   search: "",
@@ -16,83 +18,56 @@ const EMPTY_FILTERS = {
   to: "",
 };
 
-function matchesFilters(row, filters) {
-  const q = filters.search.trim().toLowerCase();
-  if (q) {
-    const haystack = [
-      fullName(row),
-      row.email,
-      row.phone,
-      formatAddress(row),
-    ]
-      .join(" ")
-      .toLowerCase();
-    if (!haystack.includes(q)) return false;
-  }
-
-  if (filters.status !== "all" && row.status !== filters.status) return false;
-
-  const submitted = new Date(row.submitted_at);
-  if (filters.from) {
-    const from = new Date(`${filters.from}T00:00:00`);
-    if (submitted < from) return false;
-  }
-  if (filters.to) {
-    const to = new Date(`${filters.to}T23:59:59`);
-    if (submitted > to) return false;
-  }
-  return true;
-}
-
 export default function Dashboard() {
-  const {
-    me,
-    registrations,
-    loading,
-    stats,
-    reviewRegistration,
-  } = useAdmin();
-  const { showSnackbar } = useSnackbar();
+  const { me, token } = useAdmin();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
+  const [stats, setStats] = useState(null);
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const filtered = useMemo(
-    () =>
-      [...registrations]
-        .filter((row) => matchesFilters(row, filters))
-        .sort(
-          (a, b) =>
-            new Date(b.submitted_at).getTime() -
-            new Date(a.submitted_at).getTime()
-        ),
-    [registrations, filters]
-  );
+  const load = useCallback(async () => {
+    if (!token) return;
+    setLoading(true);
+    setError("");
+    try {
+      const [summary, list] = await Promise.all([
+        fetchDashboardSummary(token),
+        fetchHouseholds(token, {
+          status: filters.status,
+          search: filters.search,
+          from_date: filters.from,
+          to_date: filters.to,
+          page,
+        }),
+      ]);
+      setStats(summary);
+      setRows(list.results);
+      setCount(list.count);
+      if (page === 1 && list.results.length > 0) {
+        setPageSize(list.results.length);
+      }
+    } catch (err) {
+      setError(err.message || "Could not load registrations.");
+    } finally {
+      setLoading(false);
+    }
+  }, [token, filters, page]);
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   useEffect(() => {
     setPage(1);
   }, [filters]);
 
-  useEffect(() => {
-    if (page > pageCount) setPage(pageCount);
-  }, [page, pageCount]);
-
-  function approve(id, note) {
-    reviewRegistration(id, "approved", note || "Approved after document review.");
-    showSnackbar("Registration approved.", "success");
-  }
-
-  function reject(id, note) {
-    reviewRegistration(
-      id,
-      "rejected",
-      note || "Rejected after document review."
-    );
-    showSnackbar("Registration rejected.", "success");
-  }
+  const pageCount = Math.max(1, Math.ceil(count / Math.max(pageSize, 1)));
 
   return (
     <Stack spacing={3}>
@@ -104,12 +79,14 @@ export default function Dashboard() {
           Registration dashboard
         </Typography>
         <Typography sx={{ color: "text.muted" }}>
-          Welcome{me?.full_name ? `, ${me.full_name}` : ""}. Review ID and proof
-          of address for households that signed up on the public form.
+          Welcome{me?.full_name ? `, ${me.full_name}` : ""}. Review household
+          registrations from the public form.
         </Typography>
       </Stack>
 
-      <RegistrationStats stats={stats} loading={loading} />
+      {error && <Alert severity="error">{error}</Alert>}
+
+      <RegistrationStats stats={stats || {}} loading={loading && !stats} />
 
       <Stack
         spacing={2}
@@ -126,13 +103,31 @@ export default function Dashboard() {
         </Typography>
         <RegistrationFilters
           filters={filters}
-          onChange={setFilters}
-          onReset={() => setFilters(EMPTY_FILTERS)}
+          search={search}
+          onSearchChange={setSearch}
+          onSearchSubmit={() => {
+            setPage(1);
+            setFilters((prev) => ({ ...prev, search: search.trim() }));
+          }}
+          onChange={(next) => {
+            setPage(1);
+            setFilters((prev) => ({
+              ...prev,
+              status: next.status,
+              from: next.from,
+              to: next.to,
+            }));
+          }}
+          onReset={() => {
+            setSearch("");
+            setPage(1);
+            setFilters(EMPTY_FILTERS);
+          }}
         />
       </Stack>
 
       <RegistrationList
-        rows={pageRows}
+        rows={rows}
         loading={loading}
         page={page}
         pageCount={pageCount}
@@ -144,8 +139,7 @@ export default function Dashboard() {
         open={Boolean(selected)}
         row={selected}
         onClose={() => setSelected(null)}
-        onApprove={approve}
-        onReject={reject}
+        onUpdated={load}
       />
     </Stack>
   );

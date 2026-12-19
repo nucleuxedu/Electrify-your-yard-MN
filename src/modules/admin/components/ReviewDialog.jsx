@@ -1,16 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Box,
   Button,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  MenuItem,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
+import { getSelectSlotProps } from "@/shared/lib/select-menu";
+import { useSnackbar } from "@/shared/components/SnackbarAlert";
 import StatusChip from "@/modules/admin/components/StatusChip";
+import { IDENTITY_METHODS } from "@/modules/admin/constants";
+import {
+  approveHousehold,
+  fetchHouseholdDetail,
+  rejectHousehold,
+  verifyHousehold,
+} from "@/modules/admin/api/households";
+import { useAdmin } from "@/modules/admin/context/AdminContext";
 import {
   formatAddress,
   formatDate,
@@ -20,151 +32,237 @@ import {
   fullName,
 } from "@/modules/admin/lib/format";
 
-export default function ReviewDialog({
-  open,
-  row,
-  onClose,
-  onApprove,
-  onReject,
-}) {
+export default function ReviewDialog({ open, row, onClose, onUpdated }) {
+  const { token } = useAdmin();
+  const { showSnackbar } = useSnackbar();
+  const [detail, setDetail] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [note, setNote] = useState("");
+  const [identityMethod, setIdentityMethod] = useState("government_id");
   const [busy, setBusy] = useState(false);
+  const selectSlots = { select: getSelectSlotProps() };
 
+  useEffect(() => {
+    if (!open || !row?.id || !token) return undefined;
+    let live = true;
+    setLoading(true);
+    setError("");
+    setDetail(null);
+    setNote("");
+    fetchHouseholdDetail(token, row.id)
+      .then((data) => {
+        if (live) setDetail(data);
+      })
+      .catch((err) => {
+        if (live) setError(err.message || "Could not load this registration.");
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [open, row?.id, token]);
+
+  const current = detail || row;
   if (!row) return null;
 
-  async function act(handler) {
+  const canVerify =
+    current?.status === "needs_review" || current?.status === "eligible";
+  const canApprove = current?.status === "verified";
+  const canReject =
+    current?.status &&
+    !["rejected", "approved", "not_eligible"].includes(current.status);
+
+  async function run(action) {
     setBusy(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 350));
-      handler(row.id, note.trim());
-      setNote("");
+      const reply = await action();
+      showSnackbar(reply?.message || "Registration updated.", "success");
+      onUpdated?.();
       onClose();
+    } catch (err) {
+      showSnackbar(err.message || "Could not update this registration.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="sm">
       <DialogTitle sx={{ fontFamily: '"Anton", Impact, sans-serif' }}>
-        Review registration
+        Registration detail
       </DialogTitle>
       <DialogContent dividers>
-        <Stack spacing={2}>
-          <Stack
-            direction="row"
-            sx={{ justifyContent: "space-between", gap: 1, flexWrap: "wrap" }}
-          >
-            <Box>
-              <Typography sx={{ fontWeight: 700, color: "text.primary" }}>
-                {fullName(row)}
-              </Typography>
-              <Typography variant="body2">
-                Submitted {formatDate(row.submitted_at)}
-              </Typography>
-            </Box>
-            <StatusChip status={row.status} />
+        {loading && (
+          <Stack sx={{ alignItems: "center", py: 6 }}>
+            <CircularProgress />
           </Stack>
-
-          <Box>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
-              Address
-            </Typography>
-            <Typography>{formatAddress(row)}</Typography>
-          </Box>
-
-          <Box
-            sx={{
-              display: "grid",
-              gap: 1.5,
-              gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-            }}
-          >
-            <Box>
-              <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                Phone
-              </Typography>
-              <Typography>{formatPhone(row.phone)}</Typography>
-            </Box>
-            <Box>
-              <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                Email
-              </Typography>
-              <Typography>{row.email || "—"}</Typography>
-            </Box>
-            <Box>
-              <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                Language
-              </Typography>
-              <Typography>{formatLanguage(row.preferred_language)}</Typography>
-            </Box>
-            <Box>
-              <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                Home
-              </Typography>
-              <Typography sx={{ textTransform: "capitalize" }}>
-                {row.home_type}
-              </Typography>
-            </Box>
-          </Box>
-
-          <Box>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
-              Equipment interest
-            </Typography>
-            <Typography>{formatEquipment(row.interested_equipment)}</Typography>
-          </Box>
-
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
-            <Button
-              component="a"
-              href={row.id_document}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="outlined"
+        )}
+        {!loading && error && (
+          <Typography sx={{ color: "error.main" }}>{error}</Typography>
+        )}
+        {!loading && current && !error && (
+          <Stack spacing={2}>
+            <Stack
+              direction="row"
+              sx={{ justifyContent: "space-between", gap: 1, flexWrap: "wrap" }}
             >
-              View uploaded ID
-            </Button>
-            <Button
-              component="a"
-              href={row.proof_of_address}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="outlined"
+              <Box>
+                <Typography sx={{ fontWeight: 700, color: "text.primary" }}>
+                  {fullName(current)}
+                </Typography>
+                <Typography variant="body2">
+                  Submitted {formatDate(current.created_at || current.submitted_at)}
+                </Typography>
+              </Box>
+              <StatusChip
+                status={current.status}
+                label={current.status_label}
+              />
+            </Stack>
+
+            <Box>
+              <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                Address
+              </Typography>
+              <Typography>{formatAddress(current)}</Typography>
+            </Box>
+
+            <Box
+              sx={{
+                display: "grid",
+                gap: 1.5,
+                gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+              }}
             >
-              View proof of address
-            </Button>
+              <Box>
+                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  Phone
+                </Typography>
+                <Typography>{formatPhone(current.phone)}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  Email
+                </Typography>
+                <Typography>{current.email || "—"}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  Language
+                </Typography>
+                <Typography>
+                  {formatLanguage(current.preferred_language)}
+                </Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  Home
+                </Typography>
+                <Typography>
+                  {current.home_type_label || current.home_type || "—"}
+                </Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  Contact
+                </Typography>
+                <Typography>
+                  {current.contact_method_label || current.contact_method || "—"}
+                </Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  Source
+                </Typography>
+                <Typography>{current.source_label || current.source || "—"}</Typography>
+              </Box>
+            </Box>
+
+            <Box>
+              <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                Equipment interest
+              </Typography>
+              <Typography>
+                {formatEquipment(current.interested_equipment)}
+              </Typography>
+            </Box>
+
+            {current.proof_of_address_url && (
+              <Button
+                component="a"
+                href={current.proof_of_address_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="outlined"
+              >
+                View proof of address
+              </Button>
+            )}
+
+            {canVerify && (
+              <TextField
+                select
+                label="Identity method"
+                value={identityMethod}
+                onChange={(event) => setIdentityMethod(event.target.value)}
+                slotProps={selectSlots}
+              >
+                {IDENTITY_METHODS.map(([value, label]) => (
+                  <MenuItem key={value} value={value}>
+                    {label}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
+
+            <TextField
+              label="Note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              multiline
+              minRows={2}
+              placeholder="Optional note for approve or reject"
+            />
           </Stack>
-
-          <TextField
-            label="Review note"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            multiline
-            minRows={2}
-            placeholder="Optional note for the decision"
-          />
-        </Stack>
+        )}
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2, gap: 1, flexWrap: "wrap" }}>
         <Button onClick={onClose} disabled={busy}>
           Close
         </Button>
-        {row.status !== "rejected" && (
+        {canReject && (
           <Button
             color="error"
             variant="outlined"
-            disabled={busy}
-            onClick={() => act(onReject)}
+            disabled={busy || loading}
+            onClick={() =>
+              run(() => rejectHousehold(token, current.id, note.trim()))
+            }
           >
             {busy ? "Saving…" : "Reject"}
           </Button>
         )}
-        {row.status !== "approved" && (
+        {canVerify && (
           <Button
             variant="contained"
-            disabled={busy}
-            onClick={() => act(onApprove)}
+            disabled={busy || loading}
+            onClick={() =>
+              run(() => verifyHousehold(token, current.id, identityMethod))
+            }
+          >
+            {busy ? "Saving…" : "Verify"}
+          </Button>
+        )}
+        {canApprove && (
+          <Button
+            variant="contained"
+            disabled={busy || loading}
+            onClick={() =>
+              run(() => approveHousehold(token, current.id, note.trim()))
+            }
           >
             {busy ? "Saving…" : "Approve"}
           </Button>

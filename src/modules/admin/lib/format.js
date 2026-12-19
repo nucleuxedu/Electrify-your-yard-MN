@@ -12,12 +12,14 @@ const equipmentLabels = {
 };
 
 export function fullName(row) {
-  return `${row.first_name} ${row.last_name}`.trim();
+  if (row?.full_name) return row.full_name;
+  return `${row?.first_name || ""} ${row?.last_name || ""}`.trim();
 }
 
 export function formatAddress(row) {
-  const line2 = row.address_line2 ? `, ${row.address_line2}` : "";
-  return `${row.address_line1}${line2}, ${row.city}, ${row.state} ${row.zip_code}`;
+  if (row?.one_line_address) return row.one_line_address;
+  const line2 = row?.address_line2 ? `, ${row.address_line2}` : "";
+  return `${row?.address_line1 || ""}${line2}, ${row?.city || ""}, ${row?.state || ""} ${row?.zip_code || ""}`.trim();
 }
 
 export function formatPhone(value) {

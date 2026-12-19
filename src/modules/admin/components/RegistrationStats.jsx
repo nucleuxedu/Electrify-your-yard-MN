@@ -2,26 +2,31 @@ import { Box, Card, CardContent, Skeleton, Typography } from "@mui/material";
 
 const CARDS = [
   {
-    key: "pending",
-    label: "Pending review",
+    key: "needs_review",
+    label: "Needs review",
     color: "#E0735A",
     soft: "rgba(224, 115, 90, 0.12)",
   },
   {
-    key: "approved",
-    label: "Approved",
-    color: "#1B5E20",
-    soft: "rgba(27, 94, 32, 0.1)",
+    key: "eligible",
+    label: "Eligible",
+    color: "#1565C0",
+    soft: "rgba(21, 101, 192, 0.1)",
   },
   {
-    key: "rejected",
-    label: "Rejected",
-    color: "#B71C1C",
-    soft: "rgba(183, 28, 28, 0.08)",
+    key: "not_eligible",
+    label: "Not eligible",
+    color: "#616161",
+    soft: "rgba(97, 97, 97, 0.12)",
   },
 ];
 
 export default function RegistrationStats({ stats, loading }) {
+  const total =
+    (stats?.needs_review || 0) +
+    (stats?.eligible || 0) +
+    (stats?.not_eligible || 0);
+
   return (
     <Box
       sx={{
@@ -71,7 +76,7 @@ export default function RegistrationStats({ stats, loading }) {
                   color: card.color,
                 }}
               >
-                {stats[card.key]}
+                {stats?.[card.key] ?? 0}
               </Typography>
             )}
             <Box
@@ -89,8 +94,7 @@ export default function RegistrationStats({ stats, loading }) {
                     ? "35%"
                     : `${Math.min(
                         100,
-                        ((stats[card.key] || 0) / Math.max(stats.total, 1)) *
-                          100
+                        ((stats?.[card.key] || 0) / Math.max(total, 1)) * 100
                       )}%`,
                   height: "100%",
                   bgcolor: card.color,

@@ -69,10 +69,10 @@ export default function AdminLoginForm() {
         <Typography sx={{ color: "text.muted" }}>
           For FRBCA staff reviewing public registrations.
         </Typography>
-        <Alert severity="info">
+        {/* <Alert severity="info">
           Demo login: <strong>{ADMIN_DEMO_USERNAME}</strong> /{" "}
           <strong>{ADMIN_DEMO_PASSWORD}</strong>
-        </Alert>
+        </Alert> */}
         <TextField
           label="Username"
           id="admin-username"

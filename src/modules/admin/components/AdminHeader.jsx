@@ -90,6 +90,13 @@ export default function AdminHeader({ active }) {
             </Button>
             <Button
               component={Link}
+              href="/admin/coupons"
+              sx={tabSx(active === "coupons")}
+            >
+              Coupons
+            </Button>
+            <Button
+              component={Link}
               href="/admin/profile"
               sx={tabSx(active === "profile")}
             >

@@ -10,6 +10,9 @@ import { STATUS_OPTIONS } from "@/modules/admin/constants";
 
 export default function RegistrationFilters({
   filters,
+  search,
+  onSearchChange,
+  onSearchSubmit,
   onChange,
   onReset,
 }) {
@@ -21,6 +24,11 @@ export default function RegistrationFilters({
 
   return (
     <Box
+      component="form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSearchSubmit();
+      }}
       sx={{
         display: "grid",
         gap: 2,
@@ -34,8 +42,8 @@ export default function RegistrationFilters({
       <TextField
         label="Search"
         placeholder="Name, email, phone, address"
-        value={filters.search}
-        onChange={(e) => setField("search", e.target.value)}
+        value={search}
+        onChange={(e) => onSearchChange(e.target.value)}
       />
       <TextField
         select
@@ -65,7 +73,10 @@ export default function RegistrationFilters({
         slotProps={{ inputLabel: { shrink: true } }}
       />
       <Stack direction="row" spacing={1}>
-        <Button variant="outlined" onClick={onReset} sx={{ minWidth: 96 }}>
+        <Button type="submit" variant="contained" sx={{ minWidth: 96 }}>
+          Search
+        </Button>
+        <Button type="button" variant="outlined" onClick={onReset} sx={{ minWidth: 96 }}>
           Reset
         </Button>
       </Stack>

@@ -5,13 +5,46 @@ export const PAGE_SIZE = 6;
 
 export const STATUS_OPTIONS = [
   ["all", "All statuses"],
-  ["pending", "Pending"],
+  ["submitted", "Submitted"],
+  ["needs_review", "Needs review"],
+  ["eligible", "Eligible"],
+  ["verified", "Verified"],
   ["approved", "Approved"],
   ["rejected", "Rejected"],
+  ["not_eligible", "Not eligible"],
 ];
 
 export const STATUS_LABELS = {
-  pending: "Pending",
+  submitted: "Submitted",
+  needs_review: "Needs review",
+  eligible: "Eligible",
+  verified: "Verified",
   approved: "Approved",
   rejected: "Rejected",
+  not_eligible: "Not eligible",
+  pending: "Pending",
 };
+
+export const COUPON_STATUS_OPTIONS = [
+  ["all", "All statuses"],
+  ["active", "Active"],
+  ["used_up", "All items used"],
+  ["void", "Cancelled"],
+];
+
+export const COUPON_STATUS_LABELS = {
+  active: "Active",
+  used_up: "All items used",
+  void: "Cancelled",
+};
+
+export const DELIVERY_OPTIONS = [
+  ["post", "Posted to the registered address"],
+  ["office", "Picked up at the office"],
+  ["door", "Delivered to the door"],
+  ["event", "Handed over at a faith partner or tabling event"],
+];
+
+export const IDENTITY_METHODS = [
+  ["government_id", "Government ID"],
+];
