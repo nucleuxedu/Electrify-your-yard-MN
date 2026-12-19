@@ -65,8 +65,8 @@ export default function AdminHeader({ active }) {
                 whiteSpace: "nowrap",
               }}
             >
-              {me?.organization
-                ? `${me.organization} · Admin`
+              {me?.full_name
+                ? `${me.full_name} · Admin`
                 : "Admin console"}
             </Typography>
           </Box>

@@ -88,6 +88,12 @@ export default function RegisterForm() {
     setFields({});
     setDone("");
 
+    if (form.password.length < 8) {
+      setFields({ password: "Password must contain at least 8 characters." });
+      showSnackbar("Password must contain at least 8 characters.");
+      return;
+    }
+
     if (form.password !== form.confirm_password) {
       setFields({ confirm_password: "Passwords do not match." });
       showSnackbar("Passwords do not match.");
@@ -238,6 +244,11 @@ export default function RegisterForm() {
             autoComplete="new-password"
             required
             {...fieldProps("password")}
+            helperText={
+              fieldText(fields, "password") ||
+              "Password must contain at least 8 characters."
+            }
+            slotProps={{ htmlInput: { minLength: 8 } }}
           />
           <PasswordField
             label="Confirm password"

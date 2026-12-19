@@ -9,7 +9,7 @@ import {
   Link as MuiLink,
   Typography,
 } from "@mui/material";
-import { api } from "@/shared/api/client";
+import { resetPassword } from "@/shared/api/auth";
 import PasswordField from "@/shared/components/PasswordField";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
 
@@ -29,7 +29,7 @@ export default function ResetPasswordForm({
     typeof router.query.token === "string" ? router.query.token : "";
   const uid = typeof router.query.uid === "string" ? router.query.uid : "";
   const ready = router.isReady;
-  const missingToken = ready && !token;
+  const missingLink = ready && (!token || !uid);
 
   async function submit(event) {
     event.preventDefault();
@@ -41,29 +41,26 @@ export default function ResetPasswordForm({
       showSnackbar("Use at least 8 characters for the new password.");
       return;
     }
-    if (!token) {
-      showSnackbar("This reset link is missing a token.");
+    if (!token || !uid) {
+      showSnackbar("This reset link is missing required details.");
       return;
     }
 
     setBusy(true);
     try {
-      await api("auth/password-reset/confirm/", {
-        method: "POST",
-        json: {
-          token,
-          ...(uid ? { uid } : {}),
-          password,
-        },
+      const reply = await resetPassword({
+        uid,
+        token,
+        new_password: password,
+        confirm_password: confirm,
       });
-      showSnackbar("Password updated. You can sign in now.", "success");
+      showSnackbar(
+        reply?.message || "Password has been reset successfully.",
+        "success"
+      );
       router.replace(signInHref);
     } catch (err) {
-      showSnackbar(
-        err.status === 400
-          ? "This reset link is invalid or has expired."
-          : err.message || "Could not reset the password."
-      );
+      showSnackbar(err.message || "Could not reset the password.");
     } finally {
       setBusy(false);
     }
@@ -89,7 +86,7 @@ export default function ResetPasswordForm({
         </Typography>
         <Typography sx={{ color: "text.muted" }}>{description}</Typography>
 
-        {missingToken && (
+        {missingLink && (
           <Alert severity="warning">
             This page needs a valid reset link from your email. Request a new
             one from the{" "}
@@ -108,7 +105,7 @@ export default function ResetPasswordForm({
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           required
-          disabled={missingToken}
+          disabled={missingLink}
         />
         <PasswordField
           label="Confirm new password"
@@ -118,13 +115,13 @@ export default function ResetPasswordForm({
           value={confirm}
           onChange={(event) => setConfirm(event.target.value)}
           required
-          disabled={missingToken}
+          disabled={missingLink}
         />
         <Button
           type="submit"
           variant="contained"
           size="large"
-          disabled={busy || missingToken}
+          disabled={busy || missingLink}
         >
           {busy ? "Saving…" : "Reset password"}
         </Button>

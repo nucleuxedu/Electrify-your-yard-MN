@@ -13,11 +13,23 @@ export class ApiError extends Error {
   }
 }
 
+function firstFieldMessage(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return "";
+  for (const [key, value] of Object.entries(body)) {
+    if (key === "detail" || key === "non_field_errors") continue;
+    if (typeof value === "string" && value.trim()) return value;
+    if (Array.isArray(value) && value.length) return String(value[0]);
+  }
+  return "";
+}
+
 function readError(status, body) {
   if (status === 429) return "Too many attempts. Please wait a while and try again.";
   if (body && typeof body.detail === "string") return body.detail;
   if (body && Array.isArray(body.non_field_errors)) return body.non_field_errors.join(" ");
   if (status >= 500) return "Something went wrong on our side. Please try again.";
+  const fieldMessage = firstFieldMessage(body);
+  if (fieldMessage) return fieldMessage;
   return "Please check the highlighted fields.";
 }
 

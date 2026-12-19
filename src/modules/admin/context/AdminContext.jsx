@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/router";
+import { fetchMe } from "@/shared/api/auth";
 import { readAdminToken, saveAdminToken } from "@/modules/admin/api/session";
 import {
   ADMIN_DEMO_ME,
@@ -18,6 +19,12 @@ const AdminContext = createContext(null);
 
 function cloneRegistrations() {
   return DEMO_REGISTRATIONS.map((row) => ({ ...row }));
+}
+
+export function isAdminAccount(me) {
+  if (!me) return false;
+  if (me.retailer) return false;
+  return me.role === "admin" || me.is_staff === true || me.role !== "retailer";
 }
 
 export function AdminProvider({ children }) {
@@ -43,27 +50,6 @@ export function AdminProvider({ children }) {
     }
   }, []);
 
-  useEffect(() => {
-    if (!token) {
-      setMe(null);
-      setRegistrations([]);
-      return;
-    }
-    if (isAdminDemoToken(token)) {
-      setMe(ADMIN_DEMO_ME);
-      loadRegistrations();
-      return;
-    }
-    setMe({
-      username: "admin",
-      full_name: "Admin user",
-      email: "",
-      organization: "FRBCA",
-      role: "Program admin",
-    });
-    loadRegistrations();
-  }, [token, loadRegistrations]);
-
   const signOut = useCallback(() => {
     saveAdminToken("");
     setToken("");
@@ -71,6 +57,44 @@ export function AdminProvider({ children }) {
     setRegistrations([]);
     router.replace("/admin/signin");
   }, [router]);
+
+  useEffect(() => {
+    if (!token) {
+      setMe(null);
+      setRegistrations([]);
+      return undefined;
+    }
+
+    let live = true;
+
+    if (isAdminDemoToken(token)) {
+      setMe(ADMIN_DEMO_ME);
+      loadRegistrations();
+      return () => {
+        live = false;
+      };
+    }
+
+    fetchMe(token)
+      .then((data) => {
+        if (!live) return;
+        if (!isAdminAccount(data)) {
+          signOut();
+          return;
+        }
+        setMe(data);
+        loadRegistrations();
+      })
+      .catch((err) => {
+        if (!live) return;
+        if (err.status === 401) signOut();
+        else setMe(null);
+      });
+
+    return () => {
+      live = false;
+    };
+  }, [token, loadRegistrations, signOut]);
 
   const login = useCallback(
     (value, profile) => {

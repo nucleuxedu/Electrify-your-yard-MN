@@ -12,6 +12,7 @@ import {
 import ForgotPasswordDialog from "@/shared/components/ForgotPasswordDialog";
 import PasswordField from "@/shared/components/PasswordField";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
+import { login as loginRequest } from "@/shared/api/auth";
 import { ADMIN_SUPPORT_PHONE } from "@/modules/admin/constants";
 import {
   ADMIN_DEMO_PASSWORD,
@@ -33,12 +34,14 @@ export default function AdminLoginForm() {
     event.preventDefault();
     setBusy(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 450));
       if (isAdminDemoLogin(username.trim(), password)) {
         login(ADMIN_DEMO_TOKEN);
         return;
       }
-      showSnackbar("The username or password is not right.");
+      const reply = await loginRequest(username.trim(), password);
+      login(reply.token);
+    } catch (err) {
+      showSnackbar(err.message);
     } finally {
       setBusy(false);
     }

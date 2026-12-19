@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/router";
-import { api } from "@/shared/api/client";
+import { fetchMe } from "@/shared/api/auth";
 import { readToken, saveToken } from "@/modules/portal/api/session";
 import {
   clearEquipmentCache,
@@ -125,7 +125,7 @@ export function PortalProvider({ children }) {
       };
     }
 
-    api("auth/me/", { token })
+    fetchMe(token)
       .then((data) => {
         if (!live) return;
         if (!data.retailer) {

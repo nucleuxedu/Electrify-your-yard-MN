@@ -8,7 +8,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { api } from "@/shared/api/client";
+import { login as loginRequest } from "@/shared/api/auth";
 import ForgotPasswordDialog from "@/shared/components/ForgotPasswordDialog";
 import PasswordField from "@/shared/components/PasswordField";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
@@ -35,17 +35,10 @@ export default function LoginForm() {
         login(DEMO_TOKEN);
         return;
       }
-      const reply = await api("auth/login/", {
-        method: "POST",
-        json: { username: username.trim(), password },
-      });
+      const reply = await loginRequest(username.trim(), password);
       login(reply.token);
     } catch (err) {
-      showSnackbar(
-        err.status === 400
-          ? "The username or password is not right."
-          : err.message
-      );
+      showSnackbar(err.message);
     } finally {
       setBusy(false);
     }

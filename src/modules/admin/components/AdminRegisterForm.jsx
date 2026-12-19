@@ -10,11 +10,10 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { registerAdmin } from "@/shared/api/auth";
 import PasswordField from "@/shared/components/PasswordField";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
 import { ADMIN_SUPPORT_PHONE } from "@/modules/admin/constants";
-import { ADMIN_DEMO_TOKEN } from "@/modules/admin/demo";
-import { useAdmin } from "@/modules/admin/context/AdminContext";
 
 const EMPTY = {
   full_name: "",
@@ -32,7 +31,6 @@ const twoCol = {
 };
 
 export default function AdminRegisterForm() {
-  const { login } = useAdmin();
   const { showSnackbar } = useSnackbar();
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
@@ -47,6 +45,11 @@ export default function AdminRegisterForm() {
     event.preventDefault();
     setDone("");
 
+    if (form.password.length < 8) {
+      showSnackbar("Password must contain at least 8 characters.");
+      return;
+    }
+
     if (form.password !== form.confirm_password) {
       showSnackbar("Passwords do not match.");
       return;
@@ -54,17 +57,21 @@ export default function AdminRegisterForm() {
 
     setBusy(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 700));
-      login(ADMIN_DEMO_TOKEN, {
-        username: form.username.trim(),
+      const reply = await registerAdmin({
         full_name: form.full_name.trim(),
+        organization: form.organization.trim(),
         email: form.email.trim(),
-        organization: form.organization.trim() || "FRBCA",
-        role: "Program admin",
+        username: form.username.trim(),
+        password: form.password,
+        confirm_password: form.confirm_password,
       });
+      setForm(EMPTY);
+      setDone(
+        reply?.message ||
+          "Admin registration request submitted successfully. Your account will be activated after Superuser approval."
+      );
     } catch (err) {
       showSnackbar(err.message || "Could not create the admin account.");
-      setDone("");
     } finally {
       setBusy(false);
     }
@@ -136,6 +143,8 @@ export default function AdminRegisterForm() {
             required
             value={form.password}
             onChange={onChange}
+            helperText="Password must contain at least 8 characters."
+            slotProps={{ htmlInput: { minLength: 8 } }}
           />
           <PasswordField
             label="Confirm password"
@@ -148,7 +157,7 @@ export default function AdminRegisterForm() {
         </Box>
 
         <Button type="submit" variant="contained" size="large" disabled={busy}>
-          {busy ? "Creating account…" : "Create admin account"}
+          {busy ? "Submitting…" : "Submit admin registration"}
         </Button>
 
         <Typography variant="body2">

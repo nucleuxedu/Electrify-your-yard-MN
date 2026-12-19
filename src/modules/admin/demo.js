@@ -11,13 +11,13 @@ export function isAdminDemoToken(token) {
 }
 
 export const ADMIN_DEMO_ME = {
+  id: 1,
   username: ADMIN_DEMO_USERNAME,
   full_name: "Amina Carter",
   email: "admin@frbca.net",
-  phone: "6514688024",
-  organization: "FRBCA",
-  role: "Program admin",
-  title: "Registration reviewer",
+  is_staff: false,
+  role: "admin",
+  retailer: null,
 };
 
 function daysAgo(days) {

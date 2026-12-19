@@ -8,7 +8,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { api } from "@/shared/api/client";
+import { forgotPassword } from "@/shared/api/auth";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
 
 export default function ForgotPasswordDialog({
@@ -34,27 +34,15 @@ export default function ForgotPasswordDialog({
 
     setBusy(true);
     try {
-      await api("auth/password-reset/", {
-        method: "POST",
-        json: { email: trimmed },
-      });
+      const reply = await forgotPassword(trimmed);
       showSnackbar(
-        "If that email is on file, we sent reset instructions.",
+        reply?.message ||
+          "If an active account exists with this email, a password reset link has been sent.",
         "success"
       );
       onClose();
     } catch (err) {
-      // Still show a generic success-style message for 404 to avoid email enumeration,
-      // but surface real transport / server errors.
-      if (err.status === 404 || err.status === 400) {
-        showSnackbar(
-          "If that email is on file, we sent reset instructions.",
-          "success"
-        );
-        onClose();
-      } else {
-        showSnackbar(err.message || "Could not send reset email.");
-      }
+      showSnackbar(err.message || "Could not send reset email.");
     } finally {
       setBusy(false);
     }
