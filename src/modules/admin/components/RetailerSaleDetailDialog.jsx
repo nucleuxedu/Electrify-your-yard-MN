@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   AppBar,
   Box,
@@ -12,8 +13,6 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import { money } from "@/shared/lib/format";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
-import { useAdmin } from "@/modules/admin/context/AdminContext";
-import { isAdminDemoToken } from "@/modules/admin/demo";
 import StatusChip from "@/modules/admin/components/StatusChip";
 import {
   equipmentLabel,
@@ -32,6 +31,18 @@ function Meta({ label, value }) {
       </Typography>
     </Box>
   );
+}
+
+function invoiceFileName(url, sale) {
+  try {
+    const path = new URL(url).pathname;
+    const name = decodeURIComponent(path.split("/").pop() || "");
+    if (name) return name;
+  } catch {
+    // Use a fallback name when the URL cannot be parsed.
+  }
+  const code = sale?.coupon_code || sale?.id || "sale";
+  return `invoice-${code}.pdf`;
 }
 
 function MoneyRow({ label, value, emphasize }) {
@@ -61,17 +72,35 @@ export default function RetailerSaleDetailDialog({
   retailerName,
   onClose,
 }) {
-  const { token } = useAdmin();
   const { showSnackbar } = useSnackbar();
+  const [downloading, setDownloading] = useState(false);
   const household = sale?.household || {};
 
-  function openInvoice() {
-    if (!sale?.invoice_available) return;
-    if (isAdminDemoToken(token) || !sale.invoice_download_url) {
-      showSnackbar("Invoice preview is not available in demo mode.");
+  async function downloadInvoice() {
+    if (!sale?.invoice_available || !sale.invoice_download_url) {
+      showSnackbar("Invoice is not available for this sale.");
       return;
     }
-    window.open(sale.invoice_download_url, "_blank", "noopener,noreferrer");
+    setDownloading(true);
+    try {
+      const response = await fetch(sale.invoice_download_url);
+      if (!response.ok) {
+        throw new Error("Could not download the invoice.");
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = invoiceFileName(sale.invoice_download_url, sale);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch (err) {
+      showSnackbar(err.message || "Could not download the invoice.");
+    } finally {
+      setDownloading(false);
+    }
   }
 
   return (
@@ -333,8 +362,12 @@ export default function RetailerSaleDetailDialog({
                   : "No invoice uploaded yet."}
               </Typography>
               {sale.invoice_available && (
-                <Button variant="outlined" onClick={openInvoice}>
-                  View invoice
+                <Button
+                  variant="outlined"
+                  onClick={downloadInvoice}
+                  disabled={downloading}
+                >
+                  {downloading ? "Downloading…" : "Download invoice"}
                 </Button>
               )}
             </Box>
