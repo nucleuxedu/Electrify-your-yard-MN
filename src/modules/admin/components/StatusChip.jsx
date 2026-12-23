@@ -1,6 +1,7 @@
 import { Chip } from "@mui/material";
 import {
   COUPON_STATUS_LABELS,
+  SALE_STATUS_LABELS,
   STATUS_LABELS,
 } from "@/modules/admin/constants";
 
@@ -49,6 +50,10 @@ const styles = {
     bgcolor: "rgba(211, 47, 47, 0.1)",
     color: "#B71C1C",
   },
+  purchased: {
+    bgcolor: "rgba(46, 125, 50, 0.12)",
+    color: "#1B5E20",
+  },
 };
 
 export default function StatusChip({ status, label }) {
@@ -59,6 +64,7 @@ export default function StatusChip({ status, label }) {
         label ||
         STATUS_LABELS[status] ||
         COUPON_STATUS_LABELS[status] ||
+        SALE_STATUS_LABELS[status] ||
         status
       }
       sx={{

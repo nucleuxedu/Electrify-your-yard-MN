@@ -38,6 +38,19 @@ export const COUPON_STATUS_LABELS = {
   void: "Cancelled",
 };
 
+export const SALE_STATUS_OPTIONS = [
+  ["all", "All sales"],
+  ["purchased", "Purchased"],
+  ["approved", "Approved"],
+  ["void", "Cancelled"],
+];
+
+export const SALE_STATUS_LABELS = {
+  purchased: "Purchased",
+  approved: "Approved",
+  void: "Cancelled",
+};
+
 export const DELIVERY_OPTIONS = [
   ["post", "Posted to the registered address"],
   ["office", "Picked up at the office"],
