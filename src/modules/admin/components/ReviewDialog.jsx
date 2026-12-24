@@ -218,14 +218,14 @@ export default function ReviewDialog({ open, row, onClose, onUpdated }) {
               </TextField>
             )}
 
-            <TextField
+            {current.status==="needs_review" && <TextField
               label="Note"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               multiline
               minRows={2}
               placeholder="Optional note for approve or reject"
-            />
+            />}
           </Stack>
         )}
       </DialogContent>

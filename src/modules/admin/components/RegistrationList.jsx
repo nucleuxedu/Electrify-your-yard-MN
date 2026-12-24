@@ -11,6 +11,7 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import StatusChip from "@/modules/admin/components/StatusChip";
@@ -170,9 +171,13 @@ export default function RegistrationList({
                     </Typography>
                     <Typography variant="body2">{row.email || "—"}</Typography>
                   </TableCell>
-                  <TableCell>
+                  <Tooltip title={row.status_label} placement="top" arrow={true}>
+                  <TableCell sx={{ maxWidth: 120,cursor:"pointer" }}>
+                    
                     <StatusChip status={row.status} label={row.status_label} />
+                   
                   </TableCell>
+                  </Tooltip>
                   <TableCell align="right">
                     <Button
                       size="small"

@@ -18,8 +18,9 @@ function modelLabel(model) {
 }
 
 const fieldSx = {
-  flex: "1 1 0",
+  flex: { xs: "0 0 auto", sm: "1 1 0" },
   minWidth: 0,
+  width: "100%",
 };
 
 export default function ItemEditor({
@@ -98,10 +99,14 @@ export default function ItemEditor({
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={2}
-          sx={{ width: "100%", alignItems: "flex-start" }}
+          sx={{
+            width: "100%",
+            alignItems: { xs: "stretch", sm: "flex-start" },
+          }}
         >
           <TextField
             select
+            fullWidth
             label="Brand"
             id={id("brand")}
             value={item.brand}
@@ -132,7 +137,13 @@ export default function ItemEditor({
           </TextField>
 
           {/* {!other && ( */}
-          <Box sx={{ ...fieldSx, position: "relative" }}>
+          <Box
+            sx={{
+              ...fieldSx,
+              width: "100%",
+              position: { xs: "static", md: "relative" },
+            }}
+          >
             <TextField
               select
               fullWidth
@@ -219,9 +230,13 @@ export default function ItemEditor({
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={2}
-          sx={{ width: "100%", alignItems: "flex-start" }}
+          sx={{
+            width: "100%",
+            alignItems: { xs: "stretch", sm: "flex-start" },
+          }}
         >
           <TextField
+            fullWidth
             label="Serial number"
             id={id("sn")}
             value={item.serial_number}
@@ -229,6 +244,7 @@ export default function ItemEditor({
             sx={fieldSx}
           />
           <TextField
+            fullWidth
             label="Price before tax ($)"
             id={id("price")}
             type="number"
