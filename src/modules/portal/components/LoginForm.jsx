@@ -35,8 +35,7 @@ export default function LoginForm() {
         login(DEMO_TOKEN);
         return;
       }
-      const reply = await loginRequest(username.trim(), password);
-      login(reply.token);
+      login(await loginRequest(username.trim(), password));
     } catch (err) {
       showSnackbar(err.message);
     } finally {

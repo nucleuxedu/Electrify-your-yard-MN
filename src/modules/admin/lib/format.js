@@ -1,13 +1,11 @@
 import { LANGUAGES } from "@/modules/marketing/data/constants";
+import { CATEGORIES } from "@/modules/portal/constants";
 
 const languageMap = Object.fromEntries(LANGUAGES);
 
 const equipmentLabels = {
-  mower: "Lawn mower",
-  snow_blower: "Snowblower",
-  string_trimmer: "String trimmer",
-  hedge_trimmer: "Hedge trimmer",
-  leaf_blower: "Leaf blower",
+  ...Object.fromEntries(CATEGORIES),
+  // Only used by the public registration form.
   other: "Other",
 };
 

@@ -8,7 +8,10 @@ import {
 } from "react";
 import { useRouter } from "next/router";
 import { fetchMe } from "@/shared/api/auth";
-import { readAdminToken, saveAdminToken } from "@/modules/admin/api/session";
+import { endSession } from "@/shared/api/client";
+import { onSessionExpired } from "@/shared/api/session";
+import { readAdminToken, saveAdminLogin } from "@/modules/admin/api/session";
+import { ADMIN_TOKEN_KEY } from "@/modules/admin/constants";
 import { ADMIN_DEMO_ME, isAdminDemoToken } from "@/modules/admin/demo";
 
 const AdminContext = createContext(null);
@@ -30,12 +33,18 @@ export function AdminProvider({ children }) {
     setReady(true);
   }, []);
 
-  const signOut = useCallback(() => {
-    saveAdminToken("");
+  const leave = useCallback(() => {
     setToken("");
     setMe(null);
     router.replace("/admin/signin");
   }, [router]);
+
+  const signOut = useCallback(() => {
+    endSession(ADMIN_TOKEN_KEY);
+    leave();
+  }, [leave]);
+
+  useEffect(() => onSessionExpired(ADMIN_TOKEN_KEY, leave), [leave]);
 
   useEffect(() => {
     if (!token) {
@@ -61,10 +70,9 @@ export function AdminProvider({ children }) {
         }
         setMe(data);
       })
-      .catch((err) => {
-        if (!live) return;
-        if (err.status === 401) signOut();
-        else setMe(null);
+      .catch(() => {
+        // An ended session is handled by onSessionExpired.
+        if (live) setMe(null);
       });
 
     return () => {
@@ -73,10 +81,8 @@ export function AdminProvider({ children }) {
   }, [token, signOut]);
 
   const login = useCallback(
-    (value, profile) => {
-      saveAdminToken(value);
-      setToken(value);
-      if (profile) setMe(profile);
+    (reply) => {
+      setToken(saveAdminLogin(reply));
       router.replace("/admin/dashboard");
     },
     [router]

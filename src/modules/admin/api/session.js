@@ -1,18 +1,11 @@
+import { restoreSession, startSession } from "@/shared/api/session";
 import { ADMIN_TOKEN_KEY } from "@/modules/admin/constants";
+import { isAdminDemoToken } from "@/modules/admin/demo";
 
 export function readAdminToken() {
-  try {
-    return sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
-  } catch {
-    return "";
-  }
+  return restoreSession(ADMIN_TOKEN_KEY, isAdminDemoToken);
 }
 
-export function saveAdminToken(token) {
-  try {
-    if (token) sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
-    else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
-  } catch {
-    // Storage may be unavailable.
-  }
+export function saveAdminLogin(login) {
+  return startSession(ADMIN_TOKEN_KEY, login);
 }

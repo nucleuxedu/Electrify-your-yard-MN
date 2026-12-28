@@ -8,7 +8,11 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-// import { CATEGORIES } from "@/modules/portal/constants";
+import {
+  CATEGORIES,
+  isOtherEquipment,
+  OTHER,
+} from "@/modules/portal/constants";
 import { getSelectSlotProps } from "@/shared/lib/select-menu";
 import { usePortal } from "@/modules/portal/context/PortalContext";
 
@@ -36,9 +40,8 @@ export default function ItemEditor({
   const [modelsLoading, setModelsLoading] = useState(false);
   const [modelsError, setModelsError] = useState("");
   const set = (patch) => onChange({ ...item, ...patch });
-  // const other = item.brand === "other";
+  const otherBrand = item.brand === OTHER;
   const brandModels = modelsByBrand[String(item.brand)] || [];
-  // const otherModel = other || item.model === "other";
   const id = (name) => `item-${item.key}-${name}`;
   const selectSlots = { select: getSelectSlotProps() };
   const brandHelper = brandsLoading ? "Loading brands…" : undefined;
@@ -49,7 +52,7 @@ export default function ItemEditor({
       : undefined;
 
   useEffect(() => {
-    if (!item.brand /* || item.brand === "other" */) {
+    if (!item.brand || item.brand === OTHER) {
       setModelsLoading(false);
       setModelsError("");
       return undefined;
@@ -116,6 +119,7 @@ export default function ItemEditor({
                 model: "",
                 other_brand: "",
                 other_model: "",
+                model_number: "",
                 category: "",
               })
             }
@@ -133,10 +137,20 @@ export default function ItemEditor({
                 {b.name}
               </MenuItem>
             ))}
-            {/* <MenuItem value="other">Other brand</MenuItem> */}
+            <MenuItem value={OTHER}>Other brand</MenuItem>
           </TextField>
 
-          {/* {!other && ( */}
+          {otherBrand ? (
+            <TextField
+              fullWidth
+              label="Brand name"
+              id={id("other-brand")}
+              value={item.other_brand}
+              onChange={(e) => set({ other_brand: e.target.value })}
+              required
+              sx={fieldSx}
+            />
+          ) : (
           <Box
             sx={{
               ...fieldSx,
@@ -165,7 +179,7 @@ export default function ItemEditor({
                   {modelLabel(m)}
                 </MenuItem>
               ))}
-              {/* <MenuItem value="other">Other model</MenuItem> */}
+              <MenuItem value={OTHER}>Other model</MenuItem>
             </TextField>
             {modelsLoading && (
               <CircularProgress
@@ -180,37 +194,40 @@ export default function ItemEditor({
               />
             )}
           </Box>
-          {/* )} */}
+          )}
         </Stack>
 
-        {/* {otherModel && (
+        {isOtherEquipment(item) && (
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
-            sx={{ width: "100%" }}
+            sx={{
+              width: "100%",
+              alignItems: { xs: "stretch", sm: "flex-start" },
+            }}
           >
-            {other && (
-              <TextField
-                label="Brand name"
-                id={id("ob")}
-                value={item.other_brand}
-                onChange={(e) => set({ other_brand: e.target.value })}
-                required
-                sx={fieldSx}
-              />
-            )}
             <TextField
-              label="Model name or number"
-              id={id("om")}
+              fullWidth
+              label="Model name"
+              id={id("other-model")}
               value={item.other_model}
               onChange={(e) => set({ other_model: e.target.value })}
               required
               sx={fieldSx}
             />
             <TextField
+              fullWidth
+              label="Model number"
+              id={id("model-number")}
+              value={item.model_number}
+              onChange={(e) => set({ model_number: e.target.value })}
+              sx={fieldSx}
+            />
+            <TextField
               select
+              fullWidth
               label="Type of equipment"
-              id={id("cat")}
+              id={id("category")}
               value={item.category}
               onChange={(e) => set({ category: e.target.value })}
               required
@@ -225,7 +242,7 @@ export default function ItemEditor({
               ))}
             </TextField>
           </Stack>
-        )} */}
+        )}
 
         <Stack
           direction={{ xs: "column", sm: "row" }}

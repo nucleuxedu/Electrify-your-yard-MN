@@ -13,6 +13,8 @@ import ForgotPasswordDialog from "@/shared/components/ForgotPasswordDialog";
 import PasswordField from "@/shared/components/PasswordField";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
 import { login as loginRequest } from "@/shared/api/auth";
+import { revokeSession } from "@/shared/api/client";
+import { sessionFromReply } from "@/shared/api/session";
 import { ADMIN_SUPPORT_PHONE } from "@/modules/admin/constants";
 import {
   ADMIN_DEMO_PASSWORD,
@@ -20,7 +22,7 @@ import {
   ADMIN_DEMO_USERNAME,
   isAdminDemoLogin,
 } from "@/modules/admin/demo";
-import { useAdmin } from "@/modules/admin/context/AdminContext";
+import { isAdminAccount, useAdmin } from "@/modules/admin/context/AdminContext";
 
 export default function AdminLoginForm() {
   const { login } = useAdmin();
@@ -39,7 +41,12 @@ export default function AdminLoginForm() {
         return;
       }
       const reply = await loginRequest(username.trim(), password);
-      login(reply.token);
+      if (reply?.user && !isAdminAccount(reply.user)) {
+        revokeSession(sessionFromReply(reply)).catch(() => {});
+        showSnackbar("This is not an admin account. Use the retailer login.");
+        return;
+      }
+      login(reply);
     } catch (err) {
       showSnackbar(err.message);
     } finally {

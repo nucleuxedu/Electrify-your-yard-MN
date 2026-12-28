@@ -1,18 +1,11 @@
+import { restoreSession, startSession } from "@/shared/api/session";
 import { TOKEN_KEY } from "@/modules/portal/constants";
+import { isDemoToken } from "@/modules/portal/demo";
 
 export function readToken() {
-  try {
-    return sessionStorage.getItem(TOKEN_KEY) || "";
-  } catch {
-    return "";
-  }
+  return restoreSession(TOKEN_KEY, isDemoToken);
 }
 
-export function saveToken(token) {
-  try {
-    if (token) sessionStorage.setItem(TOKEN_KEY, token);
-    else sessionStorage.removeItem(TOKEN_KEY);
-  } catch {
-    // Storage is unavailable. The login simply lasts until the page closes.
-  }
+export function saveLogin(login) {
+  return startSession(TOKEN_KEY, login);
 }

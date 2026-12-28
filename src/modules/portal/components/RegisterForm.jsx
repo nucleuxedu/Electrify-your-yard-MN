@@ -104,8 +104,8 @@ export default function RegisterForm() {
     try {
       const reply = await registerRetailer(trimForm(form));
 
-      if (reply?.token) {
-        login(reply.token);
+      if (reply?.access || reply?.token) {
+        login(reply);
         return;
       }
 

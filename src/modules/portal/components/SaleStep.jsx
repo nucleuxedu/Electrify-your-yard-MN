@@ -12,7 +12,7 @@ import {
   Typography,
 } from "@mui/material";
 import { api } from "@/shared/api/client";
-import { newItem } from "@/modules/portal/constants";
+import { isOtherEquipment, newItem, OTHER } from "@/modules/portal/constants";
 import { isDemoToken } from "@/modules/portal/demo";
 import { usePortal } from "@/modules/portal/context/PortalContext";
 import ItemEditor from "@/modules/portal/components/ItemEditor";
@@ -36,25 +36,31 @@ export default function SaleStep() {
 
   const noItemsLeft = coupon.items_remaining < 1;
 
+  function brandName(item) {
+    if (item.brand === OTHER) return item.other_brand.trim();
+    return brands.find((b) => String(b.id) === String(item.brand))?.name || "";
+  }
+
   function toPayload(item) {
+    const line = { price: item.price, serial_number: item.serial_number };
+    if (!isOtherEquipment(item)) {
+      return { ...line, equipment_model: Number(item.model) };
+    }
+    const modelNumber = item.model_number.trim();
     return {
-      price: item.price,
-      serial_number: item.serial_number,
-      equipment_model: Number(item.model),
+      ...line,
+      category: item.category,
+      // A listed brand with an unlisted model is sent by name.
+      other_brand: brandName(item),
+      other_model: item.other_model.trim(),
+      ...(modelNumber && { model_number: modelNumber }),
     };
-    // Other brand/model path kept for reference while those options are disabled.
-    // if (item.brand !== "other" && item.model && item.model !== "other") {
-    //   line.equipment_model = Number(item.model);
-    // } else {
-    //   const listed = brands.find((b) => String(b.id) === item.brand);
-    //   line.other_brand =
-    //     item.brand === "other" ? item.other_brand : listed ? listed.name : "";
-    //   line.other_model = item.other_model;
-    //   line.category = item.category;
-    // }
   }
 
   function describeItem(item) {
+    if (isOtherEquipment(item)) {
+      return `${brandName(item)} ${item.other_model.trim()}`;
+    }
     const model = models.find((m) => String(m.id) === String(item.model));
     if (!model) return "Equipment";
     return model.model_number
@@ -101,7 +107,7 @@ export default function SaleStep() {
       const itemErrors = err.fields && err.fields.items;
       showSnackbar(
         itemErrors
-          ? "Check each item: choose a brand and model, and enter a price."
+          ? "Check each item: choose or enter a brand and model, and enter a price."
           : err.message
       );
     } finally {

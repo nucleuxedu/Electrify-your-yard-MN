@@ -9,7 +9,10 @@ import {
 } from "react";
 import { useRouter } from "next/router";
 import { fetchMe } from "@/shared/api/auth";
-import { readToken, saveToken } from "@/modules/portal/api/session";
+import { endSession } from "@/shared/api/client";
+import { onSessionExpired } from "@/shared/api/session";
+import { readToken, saveLogin } from "@/modules/portal/api/session";
+import { TOKEN_KEY } from "@/modules/portal/constants";
 import {
   clearEquipmentCache,
   fetchBrands,
@@ -47,8 +50,7 @@ export function PortalProvider({ children }) {
     modelsByBrandRef.current = modelsByBrand;
   }, [modelsByBrand]);
 
-  const signOut = useCallback(() => {
-    saveToken("");
+  const leave = useCallback(() => {
     clearEquipmentCache();
     setToken("");
     setMe(null);
@@ -62,10 +64,16 @@ export function PortalProvider({ children }) {
     router.replace("/portal/signin");
   }, [router]);
 
+  const signOut = useCallback(() => {
+    endSession(TOKEN_KEY);
+    leave();
+  }, [leave]);
+
+  useEffect(() => onSessionExpired(TOKEN_KEY, leave), [leave]);
+
   const login = useCallback(
-    (value) => {
-      saveToken(value);
-      setToken(value);
+    (reply) => {
+      setToken(saveLogin(reply));
       router.replace("/portal/sale");
     },
     [router]
@@ -136,9 +144,8 @@ export function PortalProvider({ children }) {
         setMe(data);
       })
       .catch((err) => {
-        if (!live) return;
-        if (err.status === 401) signOut();
-        else setProblem(err.message);
+        // An ended session is handled by onSessionExpired.
+        if (live && err.status !== 401) setProblem(err.message);
       });
 
     fetchBrands()
@@ -155,7 +162,7 @@ export function PortalProvider({ children }) {
     return () => {
       live = false;
     };
-  }, [token, signOut]);
+  }, [token]);
 
   const models = useMemo(
     () => Object.values(modelsByBrand).flat(),

@@ -16,11 +16,7 @@ import { money } from "@/shared/lib/format";
 import { fetchSaleDetail } from "@/modules/portal/api/sales";
 import { usePortal } from "@/modules/portal/context/PortalContext";
 import { isDemoToken } from "@/modules/portal/demo";
-
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(
-  /\/$/,
-  ""
-);
+import { apiFile } from "@/shared/api/client";
 
 function statusLabel(status) {
   if (status === "purchased") return "Purchased";
@@ -107,13 +103,7 @@ export default function SaleDetailDialog({ open, saleId, onClose }) {
     }
     setInvoiceBusy(true);
     try {
-      const response = await fetch(`${API_BASE}${detail.invoice_url}`, {
-        headers: { Authorization: `Token ${token}` },
-      });
-      if (!response.ok) {
-        throw new Error("Could not open the invoice.");
-      }
-      const blob = await response.blob();
+      const blob = await apiFile(detail.invoice_url, { token });
       const url = URL.createObjectURL(blob);
       window.open(url, "_blank", "noopener,noreferrer");
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
