@@ -147,3 +147,22 @@ export function getDemoSaleDetail(id) {
   }
   return { ...sale, items: sale.items.map((item) => ({ ...item })) };
 }
+
+// Kept in memory only, so a page reload brings the demo items back.
+export function deleteDemoSaleItem(saleId, itemId) {
+  const index = DEMO_SALES.findIndex((row) => String(row.id) === String(saleId));
+  const sale = getDemoSaleDetail(saleId);
+  const items = sale.items.filter((item) => item.id !== itemId);
+  const subtotal = items.reduce((sum, item) => sum + Number(item.price), 0);
+  const tax = items.length ? Number(sale.sales_tax) : 0;
+  const grant = (subtotal * Number(sale.grant_percent_applied)) / 100;
+  DEMO_SALES[index] = {
+    ...sale,
+    items,
+    subtotal: subtotal.toFixed(2),
+    sales_tax: tax.toFixed(2),
+    grant_share: grant.toFixed(2),
+    customer_share: (subtotal - grant + tax).toFixed(2),
+  };
+  return { message: "Item deleted." };
+}

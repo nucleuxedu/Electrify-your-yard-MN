@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 import { api } from "@/shared/api/client";
 import { money } from "@/shared/lib/format";
+import { useSnackbar } from "@/shared/components/SnackbarAlert";
 import { DEMO_SALES, isDemoToken } from "@/modules/portal/demo";
 import { usePortal } from "@/modules/portal/context/PortalContext";
 import SaleDetailDialog from "@/modules/portal/components/SaleDetailDialog";
@@ -99,25 +100,32 @@ function SaleCard({ sale, onUpload, onOpen }) {
 export default function HistoryList() {
   const router = useRouter();
   const { token, setSale, setCoupon } = usePortal();
+  const { showSnackbar } = useSnackbar();
   const [sales, setSales] = useState(null);
   const [error, setError] = useState("");
   const [detailId, setDetailId] = useState(null);
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     let live = true;
     if (isDemoToken(token)) {
-      setSales(DEMO_SALES);
+      setSales([...DEMO_SALES]);
       return () => {
         live = false;
       };
     }
     api("retailer/sales/", { token })
       .then((data) => live && setSales(data))
-      .catch((err) => live && setError(err.message));
+      .catch((err) => {
+        if (!live) return;
+        // A failed background reload keeps the list that is already shown.
+        if (reloads) showSnackbar(err.message);
+        else setError(err.message);
+      });
     return () => {
       live = false;
     };
-  }, [token]);
+  }, [token, reloads, showSnackbar]);
 
   function uploadInvoice(row) {
     setCoupon(null);
@@ -253,6 +261,7 @@ export default function HistoryList() {
         open={Boolean(detailId)}
         saleId={detailId}
         onClose={() => setDetailId(null)}
+        onChanged={() => setReloads((count) => count + 1)}
       />
     </>
   );

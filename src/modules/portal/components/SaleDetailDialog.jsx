@@ -5,6 +5,9 @@ import {
   Button,
   CircularProgress,
   Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
   IconButton,
   Stack,
@@ -12,8 +15,10 @@ import {
   Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import { money } from "@/shared/lib/format";
-import { fetchSaleDetail } from "@/modules/portal/api/sales";
+import { useSnackbar } from "@/shared/components/SnackbarAlert";
+import { deleteSaleItem, fetchSaleDetail } from "@/modules/portal/api/sales";
 import { usePortal } from "@/modules/portal/context/PortalContext";
 import { isDemoToken } from "@/modules/portal/demo";
 import { apiFile } from "@/shared/api/client";
@@ -64,12 +69,17 @@ function MoneyRow({ label, value, emphasize }) {
   );
 }
 
-export default function SaleDetailDialog({ open, saleId, onClose }) {
+export default function SaleDetailDialog({ open, saleId, onClose, onChanged }) {
   const { token } = usePortal();
+  const { showSnackbar } = useSnackbar();
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [invoiceBusy, setInvoiceBusy] = useState(false);
+  // The item stays set while the confirmation fades out.
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!open || !saleId || !token) return undefined;
@@ -78,6 +88,7 @@ export default function SaleDetailDialog({ open, saleId, onClose }) {
     setLoading(true);
     setError("");
     setDetail(null);
+    setConfirmOpen(false);
 
     fetchSaleDetail(saleId, token)
       .then((data) => {
@@ -111,6 +122,62 @@ export default function SaleDetailDialog({ open, saleId, onClose }) {
       setError(err.message || "Could not open the invoice.");
     } finally {
       setInvoiceBusy(false);
+    }
+  }
+
+  function askToDelete(item) {
+    setItemToDelete(item);
+    setConfirmOpen(true);
+  }
+
+  async function confirmDelete() {
+    if (!itemToDelete || deleting) return;
+    const itemId = itemToDelete.id;
+    setDeleting(true);
+    setError("");
+    try {
+      let reply;
+      try {
+        reply = await deleteSaleItem(saleId, itemId, token);
+      } catch (err) {
+        const generic =
+          err.status >= 400 &&
+          err.status < 500 &&
+          err.status !== 429 &&
+          Object.keys(err.fields || {}).length === 0;
+        showSnackbar(
+          generic || !err.message ? "Could not delete this item." : err.message
+        );
+        return;
+      }
+
+      showSnackbar(
+        (typeof reply?.message === "string" && reply.message) ||
+          (typeof reply?.detail === "string" && reply.detail) ||
+          "Item deleted.",
+        "success"
+      );
+      onChanged?.();
+
+      // The server recalculates the totals, so load the sale again.
+      try {
+        setDetail(await fetchSaleDetail(saleId, token));
+      } catch (err) {
+        if (err.status === 404) {
+          onClose();
+        } else {
+          setDetail((prev) => ({
+            ...prev,
+            items: prev.items.filter((item) => item.id !== itemId),
+          }));
+          setError(
+            "The item was deleted, but the totals could not be updated. Close and reopen this sale to see them."
+          );
+        }
+      }
+    } finally {
+      setDeleting(false);
+      setConfirmOpen(false);
     }
   }
 
@@ -263,29 +330,60 @@ export default function SaleDetailDialog({ open, saleId, onClose }) {
               >
                 Equipment
               </Typography>
+              {(detail.items || []).length === 0 && (
+                <Typography sx={{ color: "text.muted" }}>
+                  No items left in this sale.
+                </Typography>
+              )}
               <Stack spacing={1.5} divider={<Divider />}>
                 {(detail.items || []).map((item) => (
-                  <Box key={item.id || item.serial_number || item.description}>
-                    <Typography sx={{ fontWeight: 600, color: "text.primary" }}>
-                      {item.description}
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: "text.muted" }}>
-                      {[
-                        item.category_label,
-                        item.serial_number
-                          ? `Serial ${item.serial_number}`
-                          : null,
-                        item.items_counted
-                          ? `Counted ${item.items_counted}`
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </Typography>
-                    <Typography sx={{ mt: 0.5, fontWeight: 600 }}>
-                      {money(item.price)}
-                    </Typography>
-                  </Box>
+                  <Stack
+                    key={item.id || item.serial_number || item.description}
+                    direction="row"
+                    sx={{
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
+                      gap: 1.5,
+                    }}
+                  >
+                    <Box sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                      <Typography
+                        sx={{ fontWeight: 600, color: "text.primary" }}
+                      >
+                        {item.description}
+                      </Typography>
+                      <Typography variant="body2" sx={{ color: "text.muted" }}>
+                        {[
+                          item.category_label,
+                          item.serial_number
+                            ? `Serial ${item.serial_number}`
+                            : null,
+                          item.items_counted
+                            ? `Counted ${item.items_counted}`
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </Typography>
+                      <Typography sx={{ mt: 0.5, fontWeight: 600 }}>
+                        {money(item.price)}
+                      </Typography>
+                    </Box>
+                    {item.id != null && (
+                      <Button
+                        color="error"
+                        variant="outlined"
+                        size="small"
+                        startIcon={<DeleteOutlinedIcon />}
+                        onClick={() => askToDelete(item)}
+                        disabled={deleting}
+                        aria-label={`Delete ${item.description || "item"}`}
+                        sx={{ flexShrink: 0, minHeight: 36, px: 1.75 }}
+                      >
+                        Delete
+                      </Button>
+                    )}
+                  </Stack>
                 ))}
               </Stack>
             </Box>
@@ -352,6 +450,40 @@ export default function SaleDetailDialog({ open, saleId, onClose }) {
           </Stack>
         )}
       </Box>
+
+      <Dialog
+        open={confirmOpen}
+        onClose={deleting ? undefined : () => setConfirmOpen(false)}
+        fullWidth
+        maxWidth="xs"
+        aria-labelledby="delete-item-title"
+      >
+        <DialogTitle
+          id="delete-item-title"
+          sx={{ fontFamily: '"Anton", Impact, sans-serif' }}
+        >
+          Delete this item?
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ color: "text.secondary" }}>
+            <strong>{itemToDelete?.description || "This item"}</strong> will be
+            removed from this sale. This cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
+          <Button onClick={() => setConfirmOpen(false)} disabled={deleting}>
+            Cancel
+          </Button>
+          <Button
+            color="error"
+            variant="contained"
+            onClick={confirmDelete}
+            disabled={deleting}
+          >
+            {deleting ? "Deleting…" : "Delete item"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Dialog>
   );
 }
