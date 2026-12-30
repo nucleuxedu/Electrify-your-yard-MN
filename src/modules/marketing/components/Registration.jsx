@@ -43,7 +43,6 @@ const EMPTY = {
   home_type: "rent",
   interested_equipment: [],
   contact_method: "phone",
-  website: "",
 };
 
 const fieldSx = {
@@ -83,7 +82,7 @@ function toPayload(form) {
     home_type: form.home_type,
     interested_equipment: form.interested_equipment,
     contact_method: form.contact_method,
-    website: form.website.trim(),
+    website: "",
   };
 }
 
@@ -267,22 +266,6 @@ export default function Registration() {
               <Box sx={{ mt: 1, color: "#3D4F63", fontSize: 15 }}>
                 Takes about 2 minutes. A phone number or email is required.
               </Box>
-              <Box
-                component="input"
-                name="website"
-                value={form.website}
-                onChange={onChange}
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                sx={{
-                  position: "absolute",
-                  left: "-10000px",
-                  width: 1,
-                  height: 1,
-                  opacity: 0,
-                }}
-              />
               <Box
                 sx={{
                   mt: 3,
