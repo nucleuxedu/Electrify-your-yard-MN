@@ -18,6 +18,32 @@ import { usePortal } from "@/modules/portal/context/PortalContext";
 import ItemEditor from "@/modules/portal/components/ItemEditor";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
 
+// One line of the payment breakdown. Long labels wrap on narrow screens, and
+// the "=" stays on the same line as the amount.
+function BreakdownRow({ label, amount, amountSx, total = false }) {
+  return (
+    <Typography
+      sx={{
+        color: total ? "text.primary" : "text.secondary",
+        fontWeight: total ? 700 : 400,
+        fontSize: { xs: "0.9375rem", sm: "1rem" },
+        overflowWrap: "break-word",
+      }}
+    >
+      {label}{" "}
+      <Box component="span" sx={{ whiteSpace: "nowrap" }}>
+        ={" "}
+        <Box
+          component="span"
+          sx={{ color: "text.primary", fontWeight: 600, ...amountSx }}
+        >
+          ${amount.toFixed(2)}
+        </Box>
+      </Box>
+    </Typography>
+  );
+}
+
 export default function SaleStep() {
   const {
     token,
@@ -258,72 +284,59 @@ const customerTotal =
               sx={{ maxWidth: 260 }}
             />
             <Card
-  variant="outlined"
-  sx={{
-    p: 2,
-    bgcolor: "background.soft",
-    borderRadius: 2,
-  }}
->
-  <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>
-    Payment breakdown
-  </Typography>
+              variant="outlined"
+              sx={{
+                p: { xs: 1.5, sm: 2 },
+                width: "100%",
+                minWidth: 0,
+                bgcolor: "background.soft",
+                borderRadius: 2,
+              }}
+            >
+              <Typography
+                variant="h6"
+                sx={{
+                  mb: { xs: 1.5, sm: 2 },
+                  fontWeight: 700,
+                  fontSize: { xs: "1.125rem", sm: "1.25rem" },
+                }}
+              >
+                Payment breakdown
+              </Typography>
 
-  <Stack spacing={1.5}>
-    <Stack direction="row" justifyContent="space-between">
-      <Typography color="text.secondary">
-        Equipment subtotal = 
-      </Typography>
-      <Typography fontWeight={600}>
-        ${subtotal.toFixed(2)}
-      </Typography>
-    </Stack>
+              <Stack spacing={{ xs: 1.25, sm: 1.5 }}>
+                <BreakdownRow label="Equipment subtotal" amount={subtotal} />
+                <BreakdownRow
+                  label="Grant pays you (75%)"
+                  amount={grantShare}
+                  amountSx={{ fontWeight: 700, color: "success.main" }}
+                />
+                <BreakdownRow
+                  label="Customer pays you (25%, excluding tax)"
+                  amount={customerEquipmentShare}
+                  amountSx={{ fontWeight: 700 }}
+                />
+                <BreakdownRow label="Sales tax paid by customer" amount={tax} />
 
-    <Stack direction="row" justifyContent="space-between">
-      <Typography color="text.secondary">
-        Grant pays you (75%) = 
-      </Typography>
-      <Typography fontWeight={700} color="success.main">
-        ${grantShare.toFixed(2)}
-      </Typography>
-    </Stack>
-
-    <Stack
-  direction="row"
-  alignItems="baseline"
-  flexWrap="wrap"
-  columnGap={0.5}
->
-  <Typography color="text.secondary">
-    Customer pays you (25%, excluding tax) =
-  </Typography>
-
-  <Typography fontWeight={700}>
-    ${customerEquipmentShare.toFixed(2)}
-  </Typography>
-</Stack>
-
-    <Stack direction="row" justifyContent="space-between">
-      <Typography color="text.secondary">
-        Sales tax paid by customer = 
-      </Typography>
-      <Typography fontWeight={600}>
-        ${tax.toFixed(2)}
-      </Typography>
-    </Stack>
-
-    <Box sx={{ borderTop: 1, borderColor: "divider", pt: 1.5 }}>
-      <Stack direction="row" justifyContent="space-between">
-        <Typography fontWeight={700}>
-          Total customer pays you = 
-        </Typography>
-        <Typography fontWeight={700} fontSize="1.2rem">
-          ${customerTotal.toFixed(2)}
-        </Typography>
-      </Stack>
-    </Box>
-  </Stack>
-</Card>
+                <Box
+                  sx={{
+                    borderTop: 1,
+                    borderColor: "divider",
+                    pt: { xs: 1.25, sm: 1.5 },
+                  }}
+                >
+                  <BreakdownRow
+                    label="Total customer pays you"
+                    amount={customerTotal}
+                    total
+                    amountSx={{
+                      fontWeight: 700,
+                      fontSize: { xs: "1.0625rem", sm: "1.2rem" },
+                    }}
+                  />
+                </Box>
+              </Stack>
+            </Card>
           </>
         )}
 
