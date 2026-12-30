@@ -35,6 +35,22 @@ export default function SaleStep() {
   const [busy, setBusy] = useState(false);
 
   const noItemsLeft = coupon.items_remaining < 1;
+  // Calculate payment breakdown before submitting the sale.
+const subtotal = items.reduce(
+  (sum, item) => sum + Number(item.price || 0),
+  0
+);
+
+const tax = Number(salesTax || 0);
+
+// Round amounts to 2 decimal places.
+const grantShare = Math.round((subtotal * 0.75 + Number.EPSILON) * 100) / 100;
+
+const customerEquipmentShare =
+  Math.round((subtotal * 0.25 + Number.EPSILON) * 100) / 100;
+
+const customerTotal =
+  Math.round((customerEquipmentShare + tax + Number.EPSILON) * 100) / 100;
 
   function brandName(item) {
     if (item.brand === OTHER) return item.other_brand.trim();
@@ -241,6 +257,67 @@ export default function SaleStep() {
               placeholder="0.00"
               sx={{ maxWidth: 260 }}
             />
+            <Card
+  variant="outlined"
+  sx={{
+    p: 2,
+    bgcolor: "background.soft",
+    borderRadius: 2,
+  }}
+>
+  <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>
+    Payment breakdown
+  </Typography>
+
+  <Stack spacing={1.5}>
+    <Stack direction="row" justifyContent="space-between">
+      <Typography color="text.secondary">
+        Equipment subtotal = 
+      </Typography>
+      <Typography fontWeight={600}>
+        ${subtotal.toFixed(2)}
+      </Typography>
+    </Stack>
+
+    <Stack direction="row" justifyContent="space-between">
+      <Typography color="text.secondary">
+        Grant pays you (75%) = 
+      </Typography>
+      <Typography fontWeight={700} color="success.main">
+        ${grantShare.toFixed(2)}
+      </Typography>
+    </Stack>
+
+    <Stack direction="row" justifyContent="space-between">
+      <Typography color="text.secondary">
+        Customer pays you (25%, excluding tax) = 
+      </Typography>
+      <Typography fontWeight={700}>
+        ${customerEquipmentShare.toFixed(2)}
+      </Typography>
+    </Stack>
+
+    <Stack direction="row" justifyContent="space-between">
+      <Typography color="text.secondary">
+        Sales tax paid by customer = 
+      </Typography>
+      <Typography fontWeight={600}>
+        ${tax.toFixed(2)}
+      </Typography>
+    </Stack>
+
+    <Box sx={{ borderTop: 1, borderColor: "divider", pt: 1.5 }}>
+      <Stack direction="row" justifyContent="space-between">
+        <Typography fontWeight={700}>
+          Total customer pays you = 
+        </Typography>
+        <Typography fontWeight={700} fontSize="1.2rem">
+          ${customerTotal.toFixed(2)}
+        </Typography>
+      </Stack>
+    </Box>
+  </Stack>
+</Card>
           </>
         )}
 

@@ -73,7 +73,7 @@ export default function InvoiceStep() {
           >
             <Typography sx={{
               color: "text.muted"
-            }}>Customer pays you</Typography>
+            }}>Customer pays you 25% Excluding tax</Typography>
             <Typography
               sx={{
                 fontFamily: '"Space Grotesk", "Inter", sans-serif',
@@ -95,7 +95,7 @@ export default function InvoiceStep() {
           >
             <Typography sx={{
               color: "text.muted"
-            }}>Grant pays you</Typography>
+            }}>Grant pays you 75% Excluding tax</Typography>
             <Typography
               sx={{
                 fontFamily: '"Space Grotesk", "Inter", sans-serif',
