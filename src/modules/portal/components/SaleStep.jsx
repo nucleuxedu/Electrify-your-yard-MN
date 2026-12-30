@@ -288,14 +288,20 @@ const customerTotal =
       </Typography>
     </Stack>
 
-    <Stack direction="row" justifyContent="space-between">
-      <Typography color="text.secondary">
-        Customer pays you (25%, excluding tax) = 
-      </Typography>
-      <Typography fontWeight={700}>
-        ${customerEquipmentShare.toFixed(2)}
-      </Typography>
-    </Stack>
+    <Stack
+  direction="row"
+  alignItems="baseline"
+  flexWrap="wrap"
+  columnGap={0.5}
+>
+  <Typography color="text.secondary">
+    Customer pays you (25%, excluding tax) =
+  </Typography>
+
+  <Typography fontWeight={700}>
+    ${customerEquipmentShare.toFixed(2)}
+  </Typography>
+</Stack>
 
     <Stack direction="row" justifyContent="space-between">
       <Typography color="text.secondary">
