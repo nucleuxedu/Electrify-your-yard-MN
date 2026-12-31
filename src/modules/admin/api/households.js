@@ -62,7 +62,14 @@ function matchesDemoFilters(row, { status, search, from_date, to_date }) {
   }
   const q = String(search || "").trim().toLowerCase();
   if (q) {
-    const haystack = [fullName(row), row.email, row.phone, formatAddress(row)]
+    const haystack = [
+      fullName(row),
+      row.email,
+      row.phone,
+      formatAddress(row),
+      row.duplicate_status,
+      isDuplicateAddress(row) ? "duplicate address" : "unique address",
+    ]
       .join(" ")
       .toLowerCase();
     if (!haystack.includes(q)) return false;
@@ -115,8 +122,8 @@ export async function fetchHouseholds(token, params = {}) {
   const data = await api(
     withQuery("admin/households/", {
       status: duplicateOnly ? undefined : params.status,
-      has_duplicate_address: duplicateOnly ? "true" : undefined,
-      search: params.search,
+      // The households search matches duplicate_status text.
+      search: duplicateOnly ? "duplicate address" : params.search,
       from_date: params.from_date,
       to_date: params.to_date,
       page: params.page,
