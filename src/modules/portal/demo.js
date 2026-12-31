@@ -166,3 +166,29 @@ export function deleteDemoSaleItem(saleId, itemId) {
   };
   return { message: "Item deleted." };
 }
+
+export function updateDemoSaleItem(saleId, patch) {
+  const index = DEMO_SALES.findIndex((row) => String(row.id) === String(saleId));
+  const sale = getDemoSaleDetail(saleId);
+  const items = sale.items.map((item) => {
+    if (item.id !== patch.id) return item;
+    return {
+      ...item,
+      price: patch.price,
+      serial_number: patch.serial_number,
+      category: patch.category || item.category,
+      category_label: patch.category_label || item.category_label,
+      description: patch.description || item.description,
+    };
+  });
+  const subtotal = items.reduce((sum, item) => sum + Number(item.price), 0);
+  const grant = (subtotal * Number(sale.grant_percent_applied)) / 100;
+  DEMO_SALES[index] = {
+    ...sale,
+    items,
+    subtotal: subtotal.toFixed(2),
+    grant_share: grant.toFixed(2),
+    customer_share: (subtotal - grant + Number(sale.sales_tax)).toFixed(2),
+  };
+  return { message: "Item updated." };
+}

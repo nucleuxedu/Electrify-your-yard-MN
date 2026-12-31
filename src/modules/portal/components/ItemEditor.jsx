@@ -35,6 +35,8 @@ export default function ItemEditor({
   onChange,
   onRemove,
   canRemove,
+  // Past-sale edits can keep the current equipment and change only price and serial.
+  detailsOnly = false,
 }) {
   const { loadModelsForBrand, modelsByBrand } = usePortal();
   const [modelsLoading, setModelsLoading] = useState(false);
@@ -52,7 +54,7 @@ export default function ItemEditor({
       : undefined;
 
   useEffect(() => {
-    if (!item.brand || item.brand === OTHER) {
+    if (detailsOnly || !item.brand || item.brand === OTHER) {
       setModelsLoading(false);
       setModelsError("");
       return undefined;
@@ -73,7 +75,7 @@ export default function ItemEditor({
     return () => {
       live = false;
     };
-  }, [item.brand, loadModelsForBrand]);
+  }, [detailsOnly, item.brand, loadModelsForBrand]);
 
   return (
     <Box
@@ -88,17 +90,20 @@ export default function ItemEditor({
         width: "100%",
       }}
     >
-      <Typography
-        component="legend"
-        sx={{
-          fontWeight: 600,
-          px: 0.75,
-        }}
-      >
-        Item {index + 1}
-      </Typography>
+      {!detailsOnly && (
+        <Typography
+          component="legend"
+          sx={{
+            fontWeight: 600,
+            px: 0.75,
+          }}
+        >
+          Item {index + 1}
+        </Typography>
+      )}
 
       <Stack spacing={2} sx={{ width: "100%" }}>
+        {!detailsOnly && (
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={2}
@@ -123,7 +128,7 @@ export default function ItemEditor({
                 category: "",
               })
             }
-            required
+            required={!detailsOnly}
             disabled={brandsLoading}
             helperText={brandHelper}
             slotProps={selectSlots}
@@ -196,8 +201,9 @@ export default function ItemEditor({
           </Box>
           )}
         </Stack>
+        )}
 
-        {isOtherEquipment(item) && (
+        {!detailsOnly && isOtherEquipment(item) && (
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}

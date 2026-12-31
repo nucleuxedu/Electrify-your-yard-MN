@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import { api } from "@/shared/api/client";
 import { isOtherEquipment, newItem, OTHER } from "@/modules/portal/constants";
+import { brandName, saleItemPayload } from "@/modules/portal/lib/sale-item";
 import { isDemoToken } from "@/modules/portal/demo";
 import { usePortal } from "@/modules/portal/context/PortalContext";
 import ItemEditor from "@/modules/portal/components/ItemEditor";
@@ -78,30 +79,9 @@ const customerEquipmentShare =
 const customerTotal =
   Math.round((customerEquipmentShare + tax + Number.EPSILON) * 100) / 100;
 
-  function brandName(item) {
-    if (item.brand === OTHER) return item.other_brand.trim();
-    return brands.find((b) => String(b.id) === String(item.brand))?.name || "";
-  }
-
-  function toPayload(item) {
-    const line = { price: item.price, serial_number: item.serial_number };
-    if (!isOtherEquipment(item)) {
-      return { ...line, equipment_model: Number(item.model) };
-    }
-    const modelNumber = item.model_number.trim();
-    return {
-      ...line,
-      category: item.category,
-      // A listed brand with an unlisted model is sent by name.
-      other_brand: brandName(item),
-      other_model: item.other_model.trim(),
-      ...(modelNumber && { model_number: modelNumber }),
-    };
-  }
-
   function describeItem(item) {
     if (isOtherEquipment(item)) {
-      return `${brandName(item)} ${item.other_model.trim()}`;
+      return `${brandName(item, brands)} ${item.other_model.trim()}`;
     }
     const model = models.find((m) => String(m.id) === String(item.model));
     if (!model) return "Equipment";
@@ -141,7 +121,7 @@ const customerTotal =
           code: coupon.code,
           id_match_confirmed: idMatch,
           sales_tax: salesTax || "0",
-          items: items.map(toPayload),
+          items: items.map((item) => saleItemPayload(item, brands)),
         },
       });
       setSale(sale);

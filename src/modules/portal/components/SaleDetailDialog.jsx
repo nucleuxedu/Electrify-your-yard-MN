@@ -16,9 +16,15 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { money } from "@/shared/lib/format";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
-import { deleteSaleItem, fetchSaleDetail } from "@/modules/portal/api/sales";
+import {
+  deleteSaleItem,
+  fetchSaleDetail,
+  updateSaleItem,
+} from "@/modules/portal/api/sales";
+import SaleItemEditor from "@/modules/portal/components/SaleItemEditor";
 import { usePortal } from "@/modules/portal/context/PortalContext";
 import { isDemoToken } from "@/modules/portal/demo";
 import { apiFile } from "@/shared/api/client";
@@ -70,7 +76,7 @@ function MoneyRow({ label, value, emphasize }) {
 }
 
 export default function SaleDetailDialog({ open, saleId, onClose, onChanged }) {
-  const { token } = usePortal();
+  const { token, brands, brandsLoading } = usePortal();
   const { showSnackbar } = useSnackbar();
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -80,6 +86,8 @@ export default function SaleDetailDialog({ open, saleId, onClose, onChanged }) {
   const [itemToDelete, setItemToDelete] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open || !saleId || !token) return undefined;
@@ -89,6 +97,7 @@ export default function SaleDetailDialog({ open, saleId, onClose, onChanged }) {
     setError("");
     setDetail(null);
     setConfirmOpen(false);
+    setEditingId(null);
 
     fetchSaleDetail(saleId, token)
       .then((data) => {
@@ -178,6 +187,45 @@ export default function SaleDetailDialog({ open, saleId, onClose, onChanged }) {
     } finally {
       setDeleting(false);
       setConfirmOpen(false);
+    }
+  }
+
+  async function saveItem(payload, demoLabels) {
+    if (saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      let reply;
+      try {
+        reply = await updateSaleItem(saleId, payload, token, demoLabels);
+      } catch (err) {
+        const itemErrors = err.fields && err.fields.items;
+        showSnackbar(
+          itemErrors
+            ? "Check the item: choose or enter a brand and model, and enter a price."
+            : err.message || "Could not update this item."
+        );
+        return;
+      }
+
+      showSnackbar(
+        (typeof reply?.message === "string" && reply.message) ||
+          (typeof reply?.detail === "string" && reply.detail) ||
+          "Item updated.",
+        "success"
+      );
+      setEditingId(null);
+      onChanged?.();
+
+      try {
+        setDetail(await fetchSaleDetail(saleId, token));
+      } catch {
+        setError(
+          "The item was saved, but the sale could not be reloaded. Close and reopen this sale to see the new totals."
+        );
+      }
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -336,13 +384,24 @@ export default function SaleDetailDialog({ open, saleId, onClose, onChanged }) {
                 </Typography>
               )}
               <Stack spacing={1.5} divider={<Divider />}>
-                {(detail.items || []).map((item) => (
+                {(detail.items || []).map((item) =>
+                  editingId === item.id ? (
+                    <SaleItemEditor
+                      key={item.id}
+                      item={item}
+                      brands={brands}
+                      brandsLoading={brandsLoading}
+                      busy={saving}
+                      onCancel={() => setEditingId(null)}
+                      onSave={saveItem}
+                    />
+                  ) : (
                   <Stack
                     key={item.id || item.serial_number || item.description}
-                    direction="row"
+                    direction={{ xs: "column", sm: "row" }}
                     sx={{
                       justifyContent: "space-between",
-                      alignItems: "flex-start",
+                      alignItems: { xs: "stretch", sm: "flex-start" },
                       gap: 1.5,
                     }}
                   >
@@ -370,21 +429,39 @@ export default function SaleDetailDialog({ open, saleId, onClose, onChanged }) {
                       </Typography>
                     </Box>
                     {item.id != null && (
-                      <Button
-                        color="error"
-                        variant="outlined"
-                        size="small"
-                        startIcon={<DeleteOutlinedIcon />}
-                        onClick={() => askToDelete(item)}
-                        disabled={deleting}
-                        aria-label={`Delete ${item.description || "item"}`}
-                        sx={{ flexShrink: 0, minHeight: 36, px: 1.75 }}
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ flexShrink: 0, alignSelf: { xs: "flex-start", sm: "auto" } }}
                       >
-                        Delete
-                      </Button>
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          startIcon={<EditOutlinedIcon />}
+                          onClick={() => setEditingId(item.id)}
+                          disabled={deleting || saving || editingId != null}
+                          aria-label={`Edit ${item.description || "item"}`}
+                          sx={{ minHeight: 36, px: 1.75 }}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          color="error"
+                          variant="outlined"
+                          size="small"
+                          startIcon={<DeleteOutlinedIcon />}
+                          onClick={() => askToDelete(item)}
+                          disabled={deleting || saving || editingId != null}
+                          aria-label={`Delete ${item.description || "item"}`}
+                          sx={{ minHeight: 36, px: 1.75 }}
+                        >
+                          Delete
+                        </Button>
+                      </Stack>
                     )}
                   </Stack>
-                ))}
+                  )
+                )}
               </Stack>
             </Box>
 
