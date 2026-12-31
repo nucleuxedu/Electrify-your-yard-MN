@@ -38,6 +38,10 @@ const styles = {
     bgcolor: "rgba(97, 97, 97, 0.12)",
     color: "#424242",
   },
+  duplicate: {
+    bgcolor: "rgba(183, 110, 0, 0.14)",
+    color: "#8A4B00",
+  },
   active: {
     bgcolor: "rgba(46, 125, 50, 0.12)",
     color: "#1B5E20",

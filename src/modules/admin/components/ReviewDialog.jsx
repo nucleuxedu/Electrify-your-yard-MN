@@ -15,7 +15,11 @@ import {
 import { getSelectSlotProps } from "@/shared/lib/select-menu";
 import { useSnackbar } from "@/shared/components/SnackbarAlert";
 import StatusChip from "@/modules/admin/components/StatusChip";
-import { IDENTITY_METHODS } from "@/modules/admin/constants";
+import {
+  IDENTITY_METHODS,
+  isDuplicateAddress,
+  registrationStatusLabel,
+} from "@/modules/admin/constants";
 import {
   approveHousehold,
   fetchHouseholdDetail,
@@ -68,10 +72,13 @@ export default function ReviewDialog({ open, row, onClose, onUpdated }) {
   const current = detail || row;
   if (!row) return null;
 
+  const duplicate = isDuplicateAddress(current);
   const canVerify =
-    current?.status === "needs_review" || current?.status === "eligible";
-  const canApprove = current?.status === "verified";
+    !duplicate &&
+    (current?.status === "needs_review" || current?.status === "eligible");
+  const canApprove = !duplicate && current?.status === "verified";
   const canReject =
+    !duplicate &&
     current?.status &&
     !["rejected", "approved", "not_eligible"].includes(current.status);
 
@@ -118,8 +125,8 @@ export default function ReviewDialog({ open, row, onClose, onUpdated }) {
                 </Typography>
               </Box>
               <StatusChip
-                status={current.status}
-                label={current.status_label}
+                status={duplicate ? "duplicate" : current.status}
+                label={registrationStatusLabel(current)}
               />
             </Stack>
 

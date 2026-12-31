@@ -16,6 +16,10 @@ import {
 } from "@mui/material";
 import StatusChip from "@/modules/admin/components/StatusChip";
 import {
+  isDuplicateAddress,
+  registrationStatusLabel,
+} from "@/modules/admin/constants";
+import {
   formatAddress,
   formatDate,
   formatPhone,
@@ -43,7 +47,10 @@ function RegistrationCard({ row, onReview }) {
         <Typography sx={{ fontWeight: 700, color: "text.primary" }}>
           {fullName(row)}
         </Typography>
-        <StatusChip status={row.status} label={row.status_label} />
+        <StatusChip
+          status={isDuplicateAddress(row) ? "duplicate" : row.status}
+          label={registrationStatusLabel(row)}
+        />
       </Stack>
       <Typography variant="body2">{formatAddress(row)}</Typography>
       <Typography variant="body2">
@@ -53,14 +60,16 @@ function RegistrationCard({ row, onReview }) {
       <Typography variant="body2">
         Submitted {formatDate(row.created_at || row.submitted_at)}
       </Typography>
-      <Button
-        variant="contained"
-        size="small"
-        onClick={() => onReview(row)}
-        sx={{ alignSelf: "flex-start", mt: 0.5 }}
-      >
-        View details
-      </Button>
+      
+        <Button
+          variant="contained"
+          size="small"
+          onClick={() => onReview(row)}
+          sx={{ alignSelf: "flex-start", mt: 0.5 }}
+        >
+          View details
+        </Button>
+   
     </Box>
   );
 }
@@ -171,21 +180,28 @@ export default function RegistrationList({
                     </Typography>
                     <Typography variant="body2">{row.email || "—"}</Typography>
                   </TableCell>
-                  <Tooltip title={row.status_label} placement="top" arrow={true}>
-                  <TableCell sx={{ maxWidth: 120,cursor:"pointer" }}>
-                    
-                    <StatusChip status={row.status} label={row.status_label} />
-                   
-                  </TableCell>
+                  <Tooltip
+                    title={registrationStatusLabel(row)}
+                    placement="top"
+                    arrow={true}
+                  >
+                    <TableCell sx={{ maxWidth: 160 }}>
+                      <StatusChip
+                        status={isDuplicateAddress(row) ? "duplicate" : row.status}
+                        label={registrationStatusLabel(row)}
+                      />
+                    </TableCell>
                   </Tooltip>
                   <TableCell align="right">
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      onClick={() => onReview(row)}
-                    >
-                      View
-                    </Button>
+                    
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => onReview(row)}
+                      >
+                        View
+                      </Button>
+                    
                   </TableCell>
                 </TableRow>
               ))}

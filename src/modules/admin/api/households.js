@@ -4,7 +4,7 @@ import {
   DEMO_REGISTRATIONS,
   isAdminDemoToken,
 } from "@/modules/admin/demo";
-import { PAGE_SIZE } from "@/modules/admin/constants";
+import { isDuplicateAddress, PAGE_SIZE } from "@/modules/admin/constants";
 import { formatAddress, fullName } from "@/modules/admin/lib/format";
 
 const STATUS_LABELS = {
@@ -55,7 +55,11 @@ function demoHouseholds() {
 }
 
 function matchesDemoFilters(row, { status, search, from_date, to_date }) {
-  if (status && status !== "all" && row.status !== status) return false;
+  if (status === "duplicate") {
+    if (!isDuplicateAddress(row)) return false;
+  } else if (status && status !== "all" && row.status !== status) {
+    return false;
+  }
   const q = String(search || "").trim().toLowerCase();
   if (q) {
     const haystack = [fullName(row), row.email, row.phone, formatAddress(row)]
@@ -107,9 +111,11 @@ export async function fetchHouseholds(token, params = {}) {
     };
   }
 
+  const duplicateOnly = params.status === "duplicate";
   const data = await api(
     withQuery("admin/households/", {
-      status: params.status,
+      status: duplicateOnly ? undefined : params.status,
+      has_duplicate_address: duplicateOnly ? "true" : undefined,
       search: params.search,
       from_date: params.from_date,
       to_date: params.to_date,

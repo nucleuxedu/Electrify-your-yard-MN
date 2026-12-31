@@ -66,6 +66,8 @@ export const DEMO_REGISTRATIONS = [
     interested_equipment: ["leaf_blower"],
     contact_method: "text",
     status: "pending",
+    duplicate_status: "Duplicate address",
+    has_duplicate_address: true,
     id_document: "/images/flyer.png",
     proof_of_address: "/images/flyer.png",
     submitted_at: daysAgo(2),

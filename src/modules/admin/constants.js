@@ -12,7 +12,23 @@ export const STATUS_OPTIONS = [
   ["approved", "Approved"],
   ["rejected", "Rejected"],
   ["not_eligible", "Not eligible"],
+  ["duplicate", "Duplicate address"],
 ];
+
+export const DUPLICATE_ADDRESS_LABEL = "Duplicate address";
+export const UNIQUE_ADDRESS = "Unique address";
+
+// A registration is a duplicate when the server says the address is not unique.
+export function isDuplicateAddress(row) {
+  if (!row) return false;
+  if (row.has_duplicate_address) return true;
+  return Boolean(row.duplicate_status) && row.duplicate_status !== UNIQUE_ADDRESS;
+}
+
+export function registrationStatusLabel(row) {
+  if (isDuplicateAddress(row)) return DUPLICATE_ADDRESS_LABEL;
+  return row?.status_label;
+}
 
 export const STATUS_LABELS = {
   submitted: "Submitted",
